@@ -13,6 +13,9 @@ const paths = {
   chevron: <path d="m6 9 6 6 6-6" />,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   message: <path d="M20 5H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z" />,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" /></>,
+  lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" /></>,
   cases: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V4h8v3M3 12a20 20 0 0 0 18 0" /></>,
   activity: <path d="M3 19h18M6 15v-4m6 4V5m6 10V8" />,
 
@@ -36,6 +39,14 @@ export function Icon({ name, size = 16, className = '', ...rest }) {
 }
 
 /* ------------------------------------------------------------------ basics */
+export function BrandMark() {
+  return <img className="brand-mark" src="/favicon.svg" alt="" width="48" height="48" />;
+}
+
+export function Brand({ to = '/', className = '' }) {
+  return <Link to={to} className={`brand ${className}`}><BrandMark /> <span>PrepNotebook</span></Link>;
+}
+
 export function Bar({ value, total, color, thick }) {
   const w = total ? Math.min(100, (100 * value) / total) : 0;
   return <div className={`bar ${thick ? 'thick' : ''}`}><span style={{ width: `${w}%`, background: color }} /></div>;
@@ -143,7 +154,7 @@ export function VideoSearch({ href, title }) {
 /* ------------------------------------------------------------------ cards */
 export function SectionCard({ s }) {
   return (
-    <Link to={`/learn/${s.slug}`} className="card sec-card">
+    <Link to={`/learn/${s.slug}`} className="card sec-card" style={{ '--section-color': s.bg }}>
       <span className="sec-card-head">
         <CodeBadge code={s.code} bg={s.bg} />
         <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
@@ -162,7 +173,7 @@ export function SectionCard({ s }) {
           <span>{s.done}/{s.topics} lessons · {s.questions} interview Qs</span>
           <span className="mono" style={{ color: 'var(--ink)' }}>{pct(s.done, s.topics)}%</span>
         </span>
-        <Bar value={s.done} total={s.topics} color={s.bg} />
+        <Bar value={s.done} total={s.topics} color="var(--ink)" />
       </span>
     </Link>
   );
@@ -173,7 +184,7 @@ export function DsaCard({ dsa }) {
   const solved = dsa.reduce((n, t) => n + t.solved, 0);
   const sum = (k) => dsa.reduce((n, t) => n + t[k], 0);
   return (
-    <Link to="/dsa" className="card sec-card">
+    <Link to="/dsa" className="card sec-card" style={{ '--tile-color': 'var(--peach)' }}>
       <span className="sec-card-head">
         <CodeBadge code="DS" bg="#FDBA74" />
         <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -192,7 +203,7 @@ export function DsaCard({ dsa }) {
           <span>{solved}/{total} problems solved</span>
           <span style={{ color: 'var(--ink)' }}>{pct(solved, total)}%</span>
         </span>
-        <Bar value={solved} total={total} color="#FDBA74" />
+        <Bar value={solved} total={total} color="var(--ink)" />
       </span>
     </Link>
   );

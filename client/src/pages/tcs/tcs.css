@@ -3,22 +3,28 @@
 .tcs-crumbs a { font-weight: 650; }
 .tcs-hero, .card.tcs-learn-entry {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-  border: 1px solid var(--accent-line); border-radius: 18px;
-  background: linear-gradient(110deg, var(--accent-soft), var(--card));
+  border: 1.5px solid var(--outline); border-radius: 20px;
 }
-.tcs-hero { padding: clamp(20px, 4vw, 38px); }
-.tcs-hero h1 { font: 400 clamp(46px, 6vw, 76px)/1 var(--display); letter-spacing: -0.025em; }
-.tcs-hero p, .tcs-section-header p { color: var(--ink-2); max-width: 66ch; margin: 6px 0 0; }
-.tcs-learn-entry { flex-wrap: nowrap; color: var(--ink); }
-.tcs-learn-entry:hover { color: var(--ink); border-color: var(--accent); }
+.tcs-hero { padding: clamp(20px, 4vw, 38px); color: var(--on-blue); background: var(--blue); border-color: var(--navy); box-shadow: var(--shadow-print); }
+.tcs-hero h1 { font: 700 clamp(36px, 5vw, 63px)/1 var(--display); letter-spacing: -0.05em; }
+.tcs-hero p, .tcs-section-header p { max-width: 66ch; margin: 6px 0 0; }
+.tcs-hero p { color: var(--blue-muted); }
+.tcs-hero .btn { background: var(--yellow); color: var(--navy); border-color: var(--navy); border-radius: 999px; }
+.tcs-hero .btn:hover { background: var(--yellow-hover); }
+.tcs-learn-entry { flex-wrap: nowrap; color: var(--ink); background: var(--lemon); }
+.tcs-learn-entry:hover { color: var(--ink); box-shadow: 3px 3px 0 var(--outline); }
 .tcs-learn-entry-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .tcs-learn-entry-copy strong { font-size: 20px; }
 .tcs-track-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tcs-track-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; color: var(--ink); }
-.tcs-track-card:hover { color: var(--ink); border-color: var(--accent-line); background: var(--faint); }
+.tcs-track-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; color: var(--ink); border: 1.5px solid var(--outline); background: var(--track-color, var(--card)); }
+.tcs-track-card:nth-child(1) { --track-color: var(--peach); }
+.tcs-track-card:nth-child(2) { --track-color: var(--lilac); }
+.tcs-track-card:nth-child(3) { --track-color: var(--mint); }
+.tcs-track-card:nth-child(4) { --track-color: var(--sky); }
+.tcs-track-card:hover { color: var(--ink); box-shadow: 3px 3px 0 var(--outline); }
 .tcs-track-icon {
   width: 39px; height: 39px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line);
+  background: var(--card); color: var(--ink); border: 1px solid var(--outline);
 }
 .tcs-track-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .tcs-track-copy strong { font-size: 19px; }
@@ -29,7 +35,9 @@
 .tcs-sources summary, .tcs-jump summary { cursor: pointer; font-size: 14px; font-weight: 700; }
 .tcs-sources p, .tcs-sources li { color: var(--muted); }
 .tcs-sources ul { padding-left: 22px; }
+.tcs-section-header { background: var(--sky); padding: 16px 20px; border: 1.5px solid var(--outline); border-radius: var(--radius); }
 .tcs-section-header h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; font-size: clamp(29px, 4vw, 40px); line-height: 1.15; }
+.tcs-section-header p { color: var(--ink-2); }
 .tcs-section-header h1 span { font-size: 15px; color: var(--muted); font-weight: 600; }
 .tcs-tabs { align-self: flex-start; }
 .tcs-tabs .tab.on { color: var(--accent); background: var(--accent-soft); }
@@ -85,7 +93,7 @@
 .tcs-coding-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .tcs-coding-links .btn { min-height: 36px; font-size: 14px; }
 .tcs-report { display: inline-flex; align-items: baseline; gap: 4px; font-size: 13px; }
-.tcs-example { margin: 0; padding: 9px 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
+.tcs-example { margin: 0; padding: 9px 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
 @media (max-width: 800px) {
   .tcs-practice { grid-template-columns: minmax(0, 1fr); }
   .tcs-controls { grid-column: 1; grid-row: 1; }

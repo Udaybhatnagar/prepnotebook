@@ -4,8 +4,8 @@ import { Icon, LevelChip, VideoCard, VideoSearch } from '../ui.jsx';
 
 const tools = [
   ['outline', 'Outline', 'list', 'On this page'],
-  ['lessons', 'Lessons', 'book', 'Course lessons'],
   ['videos', 'Hindi videos', 'play', 'Watch in Hindi'],
+  ['lessons', 'Lessons', 'book', 'Course lessons'],
   ['notes', 'Notes', 'edit', 'My notes'],
 ];
 const levels = ['Beginner', 'Intermediate', 'Advanced'];
@@ -120,9 +120,10 @@ export default function LessonResources({ lesson, outline, active, onJump, notes
     <aside className="lesson-resources" aria-label="Lesson resources">
       <div className="lesson-resource-tools">
         {tools.filter(([key]) => key !== 'notes' || notes).map(([key, label, icon]) => (
-          <button key={key} type="button" className={`lesson-resource-button ${key === 'outline' ? 'lesson-mobile-outline' : ''}`}
+          <button key={key} type="button" data-resource={key} className={`lesson-resource-button ${key === 'outline' ? 'lesson-mobile-outline' : ''}`}
             aria-haspopup="dialog" aria-controls={panel === key ? id : undefined} onClick={() => setPanel(key)}>
             <Icon name={icon} size={17} /><span>{label}</span>
+            {key === 'videos' && <span className="lesson-video-art" aria-hidden="true"><span><Icon name="play" size={21} /></span></span>}
           </button>
         ))}
       </div>

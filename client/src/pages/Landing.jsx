@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react';
 import { Link, api } from '../lib.jsx';
 import { ThemeToggle } from '../theme.jsx';
-import { DiffChip, Icon } from '../ui.jsx';
+import { Bar, Brand, DiffChip, Icon } from '../ui.jsx';
 
 const FEATURES = [
-  ['book', 'Simple English + Hinglish', 'Learn one idea at a time with explanations, examples and a Hinglish summary.'],
-  ['message', 'Interview questions', 'Practise answering common questions out loud with sample answers from each lesson.'],
-  ['play', 'Hindi video lessons', 'Watch selected explainers and playlists alongside the lessons.'],
-  ['code', 'A structured DSA roadmap', 'Solve LeetCode problems by pattern and difficulty, from arrays to dynamic programming.'],
-  ['cases', 'Company-wise practice', 'Focus on problems that come up often at the companies you’re applying to.'],
-  ['star', 'Revision in one place', 'Save lessons, questions and problems to revisit from your dashboard.'],
+  ['book', 'Simple English + Hinglish', 'Learn one idea at a time with explanations, examples and a Hinglish summary.', 'sky'],
+  ['play', 'Hindi video lessons', 'Watch selected explainers and playlists alongside the lessons.', 'pink'],
+  ['code', 'A structured DSA roadmap', 'Solve LeetCode problems by pattern and difficulty, from arrays to dynamic programming.', 'mint'],
+  ['cases', 'Company-wise practice', 'Find LeetCode problem sets grouped by company.', 'lemon'],
+  ['star', 'Revision in one place', 'Save lessons, questions and problems to revisit from your dashboard.', 'lilac'],
+  ['message', 'Interview questions', 'Practise answering common questions out loud with sample answers from each lesson.', 'peach'],
 ];
 
 const SYLLABUS = [
-  ['DSA', 'Roadmap, Hindi videos, LeetCode practice'],
-  ['AI & GenAI', 'Neural nets, transformers, LLMs, RAG, agents'],
-  ['Machine Learning', 'Maths, data prep, every algorithm, evaluation, MLOps'],
-  ['MERN Stack', 'MongoDB, Express, React, Node.js'],
-  ['JavaScript', 'Core JS, async, browser, tricky outputs'],
-  ['System Design', 'Building blocks + case studies'],
-  ['OOPs', 'Pillars, SOLID, design patterns, LLD'],
-  ['Python', 'Basics to decorators, generators, async'],
-  ['SQL & PostgreSQL', 'Joins, window functions, indexes, transactions'],
-  ['DevOps', 'Linux, Docker, CI/CD, Kubernetes, cloud'],
-  ['CS Fundamentals', 'Operating systems, DBMS, computer networks'],
-  ['Git & Tools', 'Git, npm, testing, HTML/CSS'],
+  ['DSA', 'Roadmap, Hindi videos, LeetCode practice', 'peach'],
+  ['TCS Prep', 'TCS NQT practice for aptitude, reasoning, English and coding', 'sky'],
+  ['AI & GenAI', 'Neural nets, transformers, LLMs, RAG, agents', 'lilac'],
+  ['Machine Learning', 'Maths, data prep, core algorithms, evaluation, MLOps', 'mint'],
+  ['MERN Stack', 'MongoDB, Express, React, Node.js', 'ice'],
+  ['JavaScript', 'Core JS, async, browser, tricky outputs', 'lemon'],
+  ['System Design', 'Building blocks + case studies', 'lilac'],
+  ['OOPs', 'Pillars, SOLID, design patterns, LLD', 'pink'],
+  ['Python', 'Basics to decorators, generators, async', 'sky'],
+  ['SQL & PostgreSQL', 'Joins, window functions, indexes, transactions', 'pink'],
+  ['DevOps', 'Linux, Docker, CI/CD, Kubernetes, cloud', 'ice'],
+  ['CS Fundamentals', 'Operating systems, DBMS, computer networks', 'mint'],
+  ['Git & Tools', 'Git, npm, testing, HTML/CSS', 'lemon'],
 ];
 
 const PROBLEMS = [
@@ -33,6 +34,30 @@ const PROBLEMS = [
   ['Minimum Window Substring', 'Hard'],
 ];
 const ACTIVITY = [20, 35, 15, 50, 40, 70, 30, 60, 45, 80, 55, 90, 65, 100];
+
+function HeroPreview() {
+  return (
+    <div className="l-hero-visual" aria-label="Practice examples">
+      <div className="l-hero-tile l-hero-arrays">
+        <h2>Arrays</h2>
+        <span className="small muted">9 of 20 solved · Example</span>
+        <Bar value={9} total={20} color="var(--easy-bar)" />
+        <div className="chips"><span className="chip easy">Easy 6/7</span><span className="chip medium">Medium 3/11</span></div>
+      </div>
+      <div className="l-hero-tile l-hero-note">
+        <strong className="l-tile-label">Samjho aise</strong>
+        <p>Binary search is like finding a word in a dictionary. Beech se kholo, aadha chhodo.</p>
+      </div>
+      <div className="l-hero-tile l-hero-tcs">
+        <h2>TCS NQT practice</h2>
+        <ul>
+          <li><Icon name="check" /> Aptitude and reasoning</li>
+          <li><Icon name="check" /> English and coding</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 function Preview() {
   return <section className="l-wrap" aria-labelledby="preview-title">
@@ -79,29 +104,33 @@ export default function Landing() {
   return (
     <div className="landing">
       <header className="l-header">
-        <Link to="/" className="brand"><span className="brand-mark">&gt;_</span>prepnotebook</Link>
-        <nav className="l-nav" aria-label="Page sections">
-          <a href="#features">Features</a>
-          <a href="#syllabus">Syllabus</a>
-          <a href="#how">How it works</a>
-        </nav>
-        <div className="l-header-actions">
-          <ThemeToggle />
-          <Link to="/login" className="btn ghost">Log in</Link>
+        <div className="l-header-inner">
+          <Brand className="l-brand" />
+          <nav className="l-nav" aria-label="Page sections">
+            <a href="#features">Features</a>
+            <a href="#syllabus">Syllabus</a>
+            <a href="#how">How it works</a>
+          </nav>
+          <div className="l-header-actions">
+            <ThemeToggle />
+            <Link to="/login" className="l-login">Log in</Link>
+            <Link to="/signup" className="btn l-header-signup">Sign up <Icon name="arrow" size={15} /></Link>
+          </div>
         </div>
       </header>
 
       <main>
         <section className="l-hero">
           <div className="l-hero-copy">
-            <h1>Get ready for your <em>technical interview.</em></h1>
-            <p>Learn in simple English and Hinglish, solve LeetCode problems by pattern, and keep track of what to revise next.</p>
+            <span className="l-hero-kicker">Free technical interview prep</span>
+            <h1>Prep smarter.<br />Learn it <em>simply.</em><br />Get job-ready.</h1>
+            <p>Read plain-English lessons with Hinglish summaries, watch Hindi videos, and practise LeetCode and TCS NQT questions.</p>
             <div className="l-cta">
-              <Link to="/signup" className="btn lg">Create free account <Icon name="arrow" /></Link>
+              <Link to="/signup" className="btn lg">Start learning free <Icon name="arrow" size={19} /></Link>
               <a href="#syllabus" className="btn ghost lg">See syllabus</a>
             </div>
           </div>
-          <img className="l-hero-image" src="/prep-desk.webp" alt="" width="1254" height="1254" fetchPriority="high" />
+          <HeroPreview />
         </section>
 
         <section className="l-counts" aria-label="What’s inside">
@@ -113,14 +142,12 @@ export default function Landing() {
           </dl>
         </section>
 
-        <Preview />
-
         <section className="l-wrap" id="features">
-          <h2 className="l-h2">Everything you need to practise.</h2>
+          <h2 className="l-h2">What’s inside</h2>
           <div className="feature-grid">
-            {FEATURES.map(([icon, title, text]) => (
-              <article key={title} className="feature">
-                <span className="feature-icon"><Icon name={icon} size={20} /></span>
+            {FEATURES.map(([icon, title, text, tone]) => (
+              <article key={title} className="feature" style={{ '--tile-color': `var(--${tone})` }}>
+                <span className="feature-icon"><Icon name={icon} size={29} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>
@@ -131,10 +158,9 @@ export default function Landing() {
         <section className="l-wrap" id="syllabus">
           <h2 className="l-h2">Explore the syllabus.</h2>
           <div className="syllabus">
-            {SYLLABUS.map(([name, sub]) => (
-              <Link key={name} to="/signup">
-                <span className="syllabus-copy"><b>{name}</b><span>{sub}</span></span>
-                <Icon name="arrow" size={19} />
+            {SYLLABUS.map(([name, sub, tone]) => (
+              <Link key={name} to="/signup" title={sub} style={{ '--tile-color': `var(--${tone})` }}>
+                {name}<span className="sr-only"> – {sub}</span>
               </Link>
             ))}
           </div>
@@ -148,6 +174,8 @@ export default function Landing() {
             <li className="how"><h3>Review your saved items</h3><p>Revisit anything you tagged for revision from your dashboard.</p></li>
           </ol>
         </section>
+
+        <Preview />
 
         <section className="l-wrap">
           <div className="l-final">

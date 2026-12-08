@@ -31,7 +31,7 @@ export default function Section({ params }) {
 
   return (
     <div className="page">
-      <section className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 26, alignItems: 'center', justifyContent: 'space-between', padding: 28 }}>
+      <section className="card section-hero" style={{ '--section-color': s.bg }}>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
           <div className="crumbs"><Link to="/learn">Learn</Link> › <span className="section-context" style={{ '--section-color': s.bg }}>{s.name}</span></div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 10 }}>
@@ -43,7 +43,7 @@ export default function Section({ params }) {
         <div className="stat-grid three" style={{ flex: '0 1 380px' }}>
           <div className="stat"><b>{s.topics.length}</b><span>lessons</span></div>
           <div className="stat"><b>{qTotal}</b><span>interview Qs</span></div>
-          <div className="stat" style={{ background: 'var(--accent-soft)' }}><b style={{ color: 'var(--accent-ink)' }}>{pct(done, s.topics.length)}%</b><span style={{ color: 'var(--accent-ink)' }}>complete</span></div>
+          <div className="stat" style={{ background: 'var(--accent-soft)' }}><b style={{ color: 'var(--accent)' }}>{pct(done, s.topics.length)}%</b><span>complete</span></div>
         </div>
       </section>
 

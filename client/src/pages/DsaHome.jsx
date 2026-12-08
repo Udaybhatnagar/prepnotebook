@@ -14,7 +14,7 @@ export default function DsaHome() {
   return (
     <div className="page">
       <div className="row">
-        <section className="card grow hero" style={{ flexBasis: 600 }}>
+        <section className="card grow hero dsa-hero" style={{ flexBasis: 600 }}>
           <Ring percent={pct(solved, total)} size={150} label="solved" color="var(--accent)" />
           <div style={{ flex: '1 1 320px' }}>
             <div className="crumbs">DSA roadmap</div>

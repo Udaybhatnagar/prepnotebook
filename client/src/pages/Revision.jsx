@@ -19,7 +19,7 @@ export default function Revision() {
 
   return (
     <div className="page">
-      <div>
+      <div className="dashboard-hero">
         <h1 className="page-title">Revision</h1>
         <p className="lead">Everything you tagged, in one place. Revise it, then clear the tag when you’re confident.</p>
       </div>

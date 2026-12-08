@@ -11,18 +11,19 @@ export function AdminLayout({ title, children }) {
   const path = window.location.pathname;
   return <>
     <div className="admin-bar">
-      <div className="topbar-inner">
+      <div className="admin-bar-inner">
         <span className="chip admin">ADMIN</span>
-        <span className="mono small" style={{ color: 'var(--amber)' }}>{title}</span>
+        <span className="sr-only">{title}</span>
+        <nav aria-label="Admin areas" className="admin-nav">
+          {areas.map(([href, label]) => {
+            const active = path === href || (href !== '/admin' && path.startsWith(href + '/'));
+            return <Link key={href} to={href} className={`tab ${active ? 'on' : ''}`} aria-current={active ? 'page' : undefined}>{label}</Link>;
+          })}
+        </nav>
+        <Link to="/dashboard" className="admin-back">← Back to app</Link>
       </div>
     </div>
     <div className="page admin-layout">
-      <nav aria-label="Admin areas" className="card tabs admin-nav">
-        {areas.map(([href, label]) => {
-          const active = path === href || (href !== '/admin' && path.startsWith(href + '/'));
-          return <Link key={href} to={href} className={`tab ${active ? 'on' : ''}`} aria-current={active ? 'page' : undefined}>{label}</Link>;
-        })}
-      </nav>
       <div className="admin-main">{children}</div>
     </div>
   </>;

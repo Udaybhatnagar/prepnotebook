@@ -7,19 +7,19 @@ export default function Companies() {
   if (error) return <ErrorState error={error} onRetry={reload} />;
   return (
     <div className="page">
-      <div>
+      <div className="dashboard-hero">
         <h1 className="page-title">Company-wise questions</h1>
         <p className="lead">
           The most frequently asked LeetCode problems for each company, ranked by how often they’re tagged, plus how the interview loop usually works.
           Problems you solve here also count in the DSA section.
         </p>
       </div>
-      <div className="grid-cards">
+      <div className="grid-cards company-grid">
         {list.map((c) => (
           <Link key={c.slug} to={`/companies/${c.slug}`} className="card sec-card">
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className="code-badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent-ink)', fontFamily: 'Manrope', fontWeight: 800 }}>
+                <span className="code-badge company-monogram">
                   {c.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}
                 </span>
                 <span style={{ display: 'flex', flexDirection: 'column' }}>

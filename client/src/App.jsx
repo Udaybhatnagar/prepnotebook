@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Toasts, api, loadMe, logout, matchPath, navigate, useAuth, useLocation, trackPage } from './lib.jsx';
-import { Icon } from './ui.jsx';
+import { Brand, BrandMark, Icon } from './ui.jsx';
 import { ThemeToggle } from './theme.jsx';
 import Landing from './pages/Landing.jsx';
 import { Login, Signup } from './pages/Auth.jsx';
@@ -120,7 +120,7 @@ function Header({ path, user }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Link to="/dashboard" className="brand"><span className="brand-mark">&gt;_</span>prepnotebook</Link>
+        <Brand to="/dashboard" />
         <nav ref={navRef} id="primary-navigation" className={`nav ${navOpen ? 'is-open' : ''}`} aria-label="Main">
           <Link {...navLink('/dashboard')}>Dashboard</Link>
           <Link {...navLink('/learn')}>Learn</Link>
@@ -156,7 +156,7 @@ function NotFound({ user }) {
   return (
     <div className="page">
       {!user && <div className="auth-brand-row">
-        <Link to="/" className="brand"><span className="brand-mark">&gt;_</span>prepnotebook</Link>
+        <Brand />
         <ThemeToggle />
       </div>}
       <div className="card state">
@@ -234,7 +234,7 @@ export default function App() {
   }, [loc.path]);
 
   if (!auth.ready || needLogin || guestOnly) {
-    return <div className="full-center" aria-busy="true"><span className="brand"><span className="brand-mark">&gt;_</span></span></div>;
+    return <div className="full-center" aria-busy="true"><BrandMark /><span className="sr-only">Loading PrepNotebook</span></div>;
   }
 
   // Public / guest pages render without the app chrome
@@ -250,7 +250,7 @@ export default function App() {
   return (
     <>
       <Header path={loc.path} user={user} />
-      <main>
+      <main className={access === 'admin' ? 'admin-surface' : Page === Lesson ? 'lesson-surface' : undefined}>
         {access === 'admin' && user.role !== 'admin'
           ? <Forbidden />
           : <Page key={loc.path} params={params} query={query} hash={loc.hash} user={user} />}

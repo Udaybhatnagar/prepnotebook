@@ -153,8 +153,8 @@ function LessonHeader({ lesson, patch }) {
       <h1 className="lesson-title">{lesson.title}</h1>
       <div className="lesson-meta">
         <LevelChip level={lesson.level} />
-        <span>{lesson.mins} min read</span>
-        {lesson.questions.length > 0 && <span>{lesson.questions.length} interview {lesson.questions.length === 1 ? 'question' : 'questions'}</span>}
+        <span className="chip">{lesson.mins} min read</span>
+        {lesson.questions.length > 0 && <span className="chip">{lesson.questions.length} interview {lesson.questions.length === 1 ? 'question' : 'questions'}</span>}
       </div>
       <div className="lesson-actions" role="group" aria-label="Lesson progress">
         <button type="button" className={`btn lesson-read ${lesson.done ? 'is-read' : ''}`} disabled={!patch}
@@ -225,10 +225,10 @@ export function LessonView({ t, hash, patchTopic, patchQuestion, saveNote }) {
 
   return (
     <div className="page lesson-page">
-      <LessonHeader lesson={t} patch={patchTopic} />
       <div className="lesson-layout">
         <LessonResources lesson={t} outline={outline} active={activeOutline} onJump={jump} notes={notes} />
         <article className="lesson-article" ref={article}>
+          <LessonHeader lesson={t} patch={patchTopic} />
           <section id="one-line" className="box oneline" tabIndex={-1}>
             <h2>In one line</h2>
             <p>{c.oneLine}</p>

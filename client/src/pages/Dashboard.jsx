@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, api, useApi } from '../lib.jsx';
-import { Bar, CodeBadge, DiffChip, ErrorState, Icon, Loading, Ring } from '../ui.jsx';
+import { Link, api, pct, useApi } from '../lib.jsx';
+import { Bar, DiffChip, ErrorState, Icon, Loading, Ring } from '../ui.jsx';
 
 const DIFFICULTIES = [
   ['Easy', 'var(--easy-bar)'],
@@ -13,24 +13,33 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'n
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
 const asDate = (day) => new Date(`${day}T00:00:00Z`);
 
-function ContinueLearning({ topic, lessonTotal }) {
+function ContinueLearning({ topic, firstName, today, totals }) {
   const href = topic ? `/learn/${topic.sectionSlug}/${topic.slug}` : '/learn';
   return (
-    <section className="card dash-resume" aria-labelledby="dashboard-continue">
-      <div className="dash-resume-label"><Icon name="book" size={19} /><span>{topic ? 'Continue learning' : 'Learning library'}</span></div>
-      <h2 id="dashboard-continue">{topic?.title || (lessonTotal ? 'All lessons complete' : 'Explore the library')}</h2>
-      {topic ? (
-        <div className="dash-resume-meta">
-          <span>{topic.sectionName}</span>
-          <span aria-hidden="true">·</span>
-          <span>{topic.level}</span>
-          <span aria-hidden="true">·</span>
-          <span>{topic.mins} min read</span>
-        </div>
-      ) : (
-        <p className="muted">{lessonTotal ? 'Revisit a subject whenever you need a refresher.' : 'Browse subjects and find your first lesson.'}</p>
-      )}
-      <Link to={href} className="btn">{topic ? 'Continue lesson' : 'Browse lessons'} <Icon name="arrow" /></Link>
+    <section className="card dash-resume" aria-labelledby="dashboard-title">
+      <div className="dash-resume-copy">
+        <time dateTime={today}>{dateFormat.format(asDate(today))}</time>
+        <h1 id="dashboard-title">{firstName ? `Welcome back, ${firstName}.` : 'Your dashboard'}</h1>
+        <h2>{topic?.title || (totals.topicsTotal ? 'All lessons complete' : 'Explore the library')}</h2>
+        {topic ? (
+          <div className="dash-resume-meta">
+            <span>{topic.sectionName}</span>
+            <span aria-hidden="true">·</span>
+            <span>{topic.level}</span>
+            <span aria-hidden="true">·</span>
+            <span>{topic.mins} min read</span>
+          </div>
+        ) : (
+          <p>{totals.topicsTotal ? 'Revisit a subject whenever you need a refresher.' : 'Browse subjects and find your first lesson.'}</p>
+        )}
+        <Link to={href} className="btn">{topic ? 'Continue lesson' : 'Browse lessons'} <Icon name="arrow" /></Link>
+      </div>
+      <div className="dash-metrics" role="group" aria-label="Overall progress">
+        <ProgressMetric label="Lessons read" done={totals.topicsDone} total={totals.topicsTotal} />
+        <ProgressMetric label="DSA solved" done={totals.dsaDone} total={totals.dsaTotal} />
+        <ProgressMetric label="Questions ready" done={totals.questionsDone} total={totals.questionsTotal} />
+        <ProgressMetric label="To revise" done={totals.revision} />
+      </div>
     </section>
   );
 }
@@ -52,15 +61,12 @@ function Readiness({ score }) {
   );
 }
 
-function ProgressMetric({ label, done, total, icon, color }) {
+function ProgressMetric({ label, done, total }) {
   return (
     <div className="dash-metric">
-      <span className="dash-metric-icon"><Icon name={icon} size={19} /></span>
-      <div className="dash-metric-data">
-        <div className="dash-metric-value"><strong>{done}</strong><span className="muted"> / {total}</span></div>
-        <div className="stat-label">{label}</div>
-        <Bar value={done} total={total} color={color} />
-      </div>
+      <div className="dash-metric-value"><strong>{done}</strong>{total !== undefined && <span> / {total}</span>}</div>
+      <div className="stat-label">{label}</div>
+      {total !== undefined && <Bar value={done} total={total} />}
     </div>
   );
 }
@@ -172,7 +178,7 @@ function SubjectProgress({ sections, currentSection }) {
   const limit = 4;
   const shown = expanded ? sorted : sorted.slice(0, limit);
   return (
-    <section className="card dash-subjects" aria-labelledby="dashboard-subjects">
+    <section className="dash-subjects" aria-labelledby="dashboard-subjects">
       <div className="card-title">
         <h2 id="dashboard-subjects">Subject progress</h2>
         <Link to="/learn" className="dash-inline-link">Learning library <Icon name="arrow" /></Link>
@@ -181,14 +187,13 @@ function SubjectProgress({ sections, currentSection }) {
         <ul className="dash-subject-list" id="dashboard-subject-list">
           {shown.map((section) => (
             <li key={section.slug}>
-              <Link to={`/learn/${section.slug}`}>
-                <CodeBadge code={section.code} bg={section.bg} />
-                <span className="dash-subject-main">
+              <Link to={`/learn/${section.slug}`} style={{ '--section-color': section.bg }}>
+                <span className="dash-subject-head">
                   <b>{section.name}</b>
-                  <span className="small muted">{section.done} of {section.topics} lessons</span>
-                  <Bar value={section.done} total={section.topics} />
+                  <span>{pct(section.done, section.topics)}%</span>
                 </span>
-                <Icon name="arrow" />
+                <Bar value={section.done} total={section.topics} color="var(--ink)" />
+                <span className="dash-subject-foot"><span>{section.done} of {section.topics} lessons</span><Icon name="arrow" /></span>
               </Link>
             </li>
           ))}
@@ -247,26 +252,16 @@ export default function Dashboard({ user }) {
   const firstName = (dash.user?.name || user?.name || '').trim().split(/\s+/)[0];
   return (
     <div className="page dashboard">
-      <header className="dash-heading">
-        <h1>{firstName ? `Welcome back, ${firstName}.` : 'Your dashboard'}</h1>
-        <time dateTime={dash.today}>{dateFormat.format(asDate(dash.today))}</time>
-      </header>
-
       <div className="dash-overview">
-        <ContinueLearning topic={dash.nextTopic} lessonTotal={totals.topicsTotal} />
+        <ContinueLearning topic={dash.nextTopic} firstName={firstName} today={dash.today} totals={totals} />
         <Readiness score={dash.readiness} />
       </div>
 
-      <section className="card dash-metrics" aria-label="Overall progress">
-        <ProgressMetric icon="book" label="Lessons read" done={totals.topicsDone} total={totals.topicsTotal} />
-        <ProgressMetric icon="code" label="DSA problems solved" done={totals.dsaDone} total={totals.dsaTotal} />
-        <ProgressMetric icon="message" label="Questions ready" done={totals.questionsDone} total={totals.questionsTotal} />
-      </section>
+      <SubjectProgress sections={sections} currentSection={dash.nextTopic?.sectionSlug} />
 
       <div className="dash-columns">
         <Activity days={dash.heatmap} week={dash.week} streak={dash.streak} />
         <RevisionQueue items={dash.revise} total={totals.revision} />
-        <SubjectProgress sections={sections} currentSection={dash.nextTopic?.sectionSlug} />
         <DsaProgress byDifficulty={dash.dsaByDifficulty} topic={dash.dsa} total={totals.dsaTotal} />
       </div>
     </div>
