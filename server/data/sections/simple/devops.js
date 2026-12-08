@@ -1,0 +1,116 @@
+export default {
+  'devops-intro': {
+    why: 'Opening question for DevOps and full-stack deployment discussions.',
+    steps: [
+      ['Plan and code', 'Developers write code in small changes.'],
+      ['Build and test automatically', 'CI runs on every push.'],
+      ['Release and deploy', 'CD ships to servers automatically and safely.'],
+      ['Operate and monitor', 'Watch metrics and logs, fix fast, learn, repeat.'],
+    ],
+    hinglish: 'DevOps matlab developers aur operations ek team ki tarah kaam karein — code jaldi, safely aur automatically production tak pahunche.',
+    say: '“DevOps is a culture and set of practices that unites development and operations to ship small changes quickly and reliably through automation — CI/CD, infrastructure as code, containers and monitoring — with fast feedback loops across the software lifecycle.”',
+  },
+  'devops-linux': {
+    why: 'Every server runs Linux; you will be asked practical commands.',
+    steps: [
+      ['Move around', 'pwd, ls -la, cd, find.'],
+      ['Read files and logs', 'cat, less, tail -f, grep.'],
+      ['Permissions', 'chmod, chown — rwx for user/group/others.'],
+      ['Processes', 'ps aux, top, kill, systemctl status.'],
+      ['Network and disk', 'curl, ss -tulpn, df -h, du -sh.'],
+    ],
+    hinglish: 'Linux pe kaam karne ke liye kuch commands roz chahiye — files dekhna, logs padhna, permissions badalna, process dekhna aur band karna.',
+    say: '“Day to day I navigate with ls, cd and find, read logs with tail -f and grep, manage permissions with chmod and chown, inspect processes with ps, top and systemctl, and check networking and disk with curl, ss and df.”',
+  },
+  'devops-docker': {
+    why: 'Docker is expected knowledge for almost every backend role now.',
+    steps: [
+      ['Dockerfile', 'Recipe: base image, copy code, install, start command.'],
+      ['Image', 'The built, read-only package of your app.'],
+      ['Container', 'A running instance of an image, isolated from others.'],
+      ['Registry', 'Push images to Docker Hub/ECR; pull them anywhere.'],
+    ],
+    hinglish: 'Docker app ko uski saari zaroorat ke saath ek dabbe (image) mein pack kar deta hai. Woh dabba kahin bhi chalao — “mere laptop pe toh chal raha tha” khatam.',
+    say: '“Docker packages an application and its dependencies into an image built from a Dockerfile; a container is a running, isolated instance of that image. Containers share the host kernel, so they’re lighter than VMs and run the same everywhere. I use small base images, multi-stage builds and layer caching.”',
+  },
+  'devops-compose': {
+    why: 'Local multi-service setups are a common practical question.',
+    steps: [
+      ['docker-compose.yml', 'List services: api, db, redis.'],
+      ['Networking', 'Services reach each other by name (db:5432).'],
+      ['Volumes', 'Keep database data when containers restart.'],
+      ['One command', 'docker compose up -d starts everything.'],
+    ],
+    hinglish: 'Compose ek file mein API, database, cache sab likh deta hai aur ek command se sab ek saath chalu ho jaate hain.',
+    say: '“Docker Compose defines multi-container apps in one YAML file — services, networks, volumes and environment — and starts them together. Containers on the same network reach each other by service name, and named volumes persist data.”',
+  },
+  'devops-cicd': {
+    why: 'CI/CD is asked in nearly every DevOps and full-stack interview.',
+    steps: [
+      ['Trigger', 'A push or pull request starts the pipeline.'],
+      ['CI', 'Install, lint, test, build.'],
+      ['Artifact', 'Build a Docker image and push it to a registry.'],
+      ['CD', 'Deploy to staging, run checks, then production (often with approval).'],
+      ['Rollback', 'Keep the last good version ready.'],
+    ],
+    hinglish: 'Har push pe code apne aap build aur test ho (CI), aur pass hone pe apne aap deploy ho (CD). Galti aaye toh purana version wapas.',
+    say: '“CI automatically builds and tests every change; CD automatically delivers passing builds to environments. In GitHub Actions or Jenkins I define stages for lint, test, build, image push and deploy, with secrets management, approvals for production and quick rollback.”',
+  },
+  'devops-kubernetes': {
+    why: 'Kubernetes is the standard for running containers at scale.',
+    steps: [
+      ['Pod', 'Smallest unit: one or more containers.'],
+      ['Deployment', 'Keeps N copies of a pod running and does rolling updates.'],
+      ['Service', 'A stable address that load-balances to pods.'],
+      ['Ingress', 'Routes outside HTTP traffic to services.'],
+      ['ConfigMap / Secret', 'Configuration and passwords kept outside the image.'],
+    ],
+    hinglish: 'Kubernetes containers ka manager hai — kitni copies chalani hain, koi gir jaaye toh dobara chalana, traffic baantna, sab khud karta hai.',
+    say: '“Kubernetes orchestrates containers across a cluster. Deployments manage replica sets of pods with rolling updates and self-healing, Services give stable networking and load balancing, Ingress routes external traffic, and ConfigMaps and Secrets externalise configuration. Autoscalers adjust replicas based on load.”',
+  },
+  'devops-cloud': {
+    why: 'Cloud basics are expected for any backend or DevOps job.',
+    steps: [
+      ['IaaS', 'Rent virtual machines (EC2) — you manage the OS.'],
+      ['PaaS', 'Just deploy code (Heroku, Render, Elastic Beanstalk).'],
+      ['SaaS', 'Ready software (Gmail, Slack).'],
+      ['Core AWS', 'EC2 compute, S3 storage, RDS databases, IAM permissions, VPC networking, Lambda serverless.'],
+    ],
+    hinglish: 'Cloud mein server, storage, database kiraye pe lete ho aur jitna use karo utna pay karo. IaaS mein machine milti hai, PaaS mein bas code daalo, SaaS mein ready app.',
+    say: '“Cloud provides on-demand resources with pay-as-you-go pricing. IaaS gives virtual machines, PaaS manages the runtime so you deploy code, and SaaS delivers finished software. On AWS the core services are EC2, S3, RDS, IAM, VPC and Lambda, used with least-privilege IAM policies.”',
+  },
+  'devops-iac': {
+    why: 'Shows you can build repeatable infrastructure.',
+    steps: [
+      ['Write infra as code', 'Servers, networks, databases in files.'],
+      ['Terraform', 'Declare the desired state; plan shows changes; apply creates them.'],
+      ['State', 'Terraform tracks what exists in a state file (store it remotely).'],
+      ['Ansible', 'Configures software on servers with YAML playbooks.'],
+    ],
+    hinglish: 'Infrastructure ko haath se click karke nahi, code mein likh ke banao — taaki har baar same setup bane aur Git mein history rahe.',
+    say: '“Infrastructure as Code defines infrastructure in versioned files for repeatable, reviewable environments. Terraform is declarative and provisions resources across clouds using a state file and plan/apply; Ansible is agentless configuration management using playbooks.”',
+  },
+  'devops-monitoring': {
+    why: 'Production readiness questions always include monitoring.',
+    steps: [
+      ['Metrics', 'Numbers over time: CPU, latency, error rate (Prometheus).'],
+      ['Dashboards', 'See them in Grafana.'],
+      ['Logs', 'What happened, line by line (ELK, Loki).'],
+      ['Traces', 'One request’s path across services (OpenTelemetry, Jaeger).'],
+      ['Alerts', 'Notify on symptoms users feel — high errors, slow responses.'],
+    ],
+    hinglish: 'Metrics batate hain kuch gadbad hai, logs aur traces batate hain kyun. Alerts tab bajao jab user ko sach mein problem ho.',
+    say: '“Observability rests on metrics, logs and traces. I collect metrics with Prometheus and visualise in Grafana, centralise structured logs, trace requests with OpenTelemetry, and alert on user-facing symptoms like error rate and latency — the golden signals — tied to SLOs.”',
+  },
+  'devops-nginx': {
+    why: 'Nginx sits in front of most web apps.',
+    steps: [
+      ['Web server', 'Serves static files very fast.'],
+      ['Reverse proxy', 'Receives requests and forwards them to your Node/Python app.'],
+      ['Load balancing', 'Spreads traffic across several app servers.'],
+      ['TLS and caching', 'Handles HTTPS certificates, gzip and caching.'],
+    ],
+    hinglish: 'Nginx tumhare app ke aage khada darwaza hai — requests leta hai, sahi app tak bhejta hai, HTTPS sambhalta hai aur static files khud de deta hai.',
+    say: '“Nginx is an event-driven web server commonly used as a reverse proxy: it terminates TLS, serves static files, compresses and caches responses, and forwards or load-balances requests to upstream application servers.”',
+  },
+};

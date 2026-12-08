@@ -1,0 +1,158 @@
+export default {
+  'js-var-let-const': {
+    why: 'The very first JavaScript question in most interviews, often with an output puzzle.',
+    steps: [
+      ['const', 'Default choice. The variable can’t be re-assigned.'],
+      ['let', 'Use when the value will change. Lives only inside its { } block.'],
+      ['var', 'Old way. Function-scoped and hoisted — avoid it.'],
+      ['Types', '7 primitives (string, number, bigint, boolean, undefined, null, symbol) are copied by value; objects are shared by reference.'],
+    ],
+    hinglish: 'Default mein const use karo, value badalni ho toh let. var purana hai aur confuse karta hai. Objects reference se share hote hain — ek jagah badla toh doosri jagah bhi badlega.',
+    say: '“var is function-scoped and hoisted with undefined; let and const are block-scoped and sit in the temporal dead zone until declared. const prevents re-assignment, not mutation. I use const by default and let only when re-assignment is needed.”',
+  },
+  'js-hoisting-tdz': {
+    why: 'Output-prediction questions on hoisting appear in almost every JS round.',
+    steps: [
+      ['JS scans first', 'Before running, it registers all declarations in each scope.'],
+      ['var', 'Exists from the start with value undefined.'],
+      ['function declarations', 'Fully ready — you can call them before the line.'],
+      ['let / const / class', 'Exist but are locked (TDZ) until their line runs → ReferenceError.'],
+    ],
+    hinglish: 'JS code chalane se pehle saare declarations upar le aata hai. var undefined ban jaata hai, function poora ready hota hai, par let/const apni line aane tak lock rehte hain.',
+    say: '“Hoisting means declarations are processed before execution. var is initialised to undefined, function declarations are fully hoisted, and let, const and class are hoisted but uninitialised in the temporal dead zone, so accessing them early throws a ReferenceError.”',
+  },
+  'js-functions-scope': {
+    why: 'Functions and scope are the base for closures, this and callbacks.',
+    steps: [
+      ['Functions are values', 'Store them in variables, pass them, return them.'],
+      ['Arrow functions', 'Shorter syntax; no own this or arguments.'],
+      ['Scope chain', 'Look for a variable here, then in outer scopes, up to global.'],
+      ['Higher-order functions', 'Take or return functions — map, filter, reduce.'],
+    ],
+    hinglish: 'JS mein function ek value hai — variable mein rakh sakte ho, pass kar sakte ho. Variable nahi mila toh JS bahar wale scope mein dhoondhta hai, phir aur bahar.',
+    say: '“Functions in JavaScript are first-class values. Variable lookup follows the lexical scope chain outward to the global scope. Arrow functions are concise and take this and arguments lexically, which makes them great for callbacks but unsuitable as methods or constructors.”',
+  },
+  'js-closures': {
+    why: 'The most famous JavaScript interview topic.',
+    steps: [
+      ['Inner function', 'A function defined inside another function.'],
+      ['It remembers', 'It keeps access to the outer function’s variables.'],
+      ['Even later', 'After the outer function has returned.'],
+      ['Uses', 'Private variables, counters, once(), memoize, debounce.'],
+    ],
+    hinglish: 'Closure matlab andar wala function apne bahar wale function ke variables yaad rakhta hai — bahar wala khatam ho jaaye tab bhi. Jaise ek backpack jo function saath le ke chalta hai.',
+    say: '“A closure is a function bundled with references to its lexical scope, so it can access outer variables after the outer function returns. It enables data privacy, function factories, memoisation and debounce — and explains the classic var-in-a-loop bug, fixed with let.”',
+  },
+  'js-this-call-apply-bind': {
+    why: 'this is a top source of tricky output questions.',
+    steps: [
+      ['obj.method()', 'this = obj.'],
+      ['Plain call fn()', 'this = undefined in strict mode (global object otherwise).'],
+      ['new Fn()', 'this = the new object.'],
+      ['call / apply / bind', 'Set this yourself; bind returns a new function for later.'],
+      ['Arrow functions', 'Use the this from where they were written.'],
+    ],
+    hinglish: 'this ki value is baat se tay hoti hai ki function kaise call hua, kahan likha gaya usse nahi. call/apply turant chalate hain, bind naya function banake deta hai.',
+    say: '“this depends on the call site: the object for method calls, the new instance with new, undefined or global for plain calls, and an explicit value with call, apply or bind. call takes arguments individually, apply as an array, and bind returns a new bound function. Arrow functions capture this lexically.”',
+  },
+  'js-prototypes-classes': {
+    why: 'Shows you know how JavaScript objects really work under class syntax.',
+    steps: [
+      ['Hidden link', 'Every object has a [[Prototype]] link to another object.'],
+      ['Lookup', 'If a property isn’t on the object, JS checks the prototype, then its prototype…'],
+      ['Shared methods', 'Methods live once on the prototype, not on every object.'],
+      ['class syntax', 'Cleaner way to write the same prototype system; extends sets up the chain.'],
+    ],
+    hinglish: 'Har object ka ek chhupa hua link hota hai (prototype). Property object mein nahi mili toh JS prototype mein dhoondhta hai. class bas iska saaf tareeka hai.',
+    say: '“JavaScript uses prototypal inheritance: objects delegate missing property lookups along the prototype chain. Methods defined on a constructor’s prototype are shared by all instances. ES6 classes are syntactic sugar over this, with extends and super wiring the chain.”',
+  },
+  'js-event-loop': {
+    why: 'Output order puzzles with setTimeout and promises are interview favourites.',
+    steps: [
+      ['Call stack', 'Synchronous code runs first, line by line.'],
+      ['Web APIs', 'Timers, fetch and events run outside the stack.'],
+      ['Microtask queue', 'Promise callbacks — all run as soon as the stack is empty.'],
+      ['Task queue', 'setTimeout callbacks — one runs after microtasks are done.'],
+    ],
+    hinglish: 'Pehle saara normal code chalta hai, phir saare promise wale kaam (microtasks), aur phir setTimeout wale. Isliye setTimeout(0) bhi promise ke baad chalta hai.',
+    say: '“JavaScript is single-threaded. Synchronous code runs on the call stack; async callbacks wait in queues. When the stack empties, the event loop drains the entire microtask queue — promises, queueMicrotask — before taking the next macrotask like setTimeout. That’s why a resolved promise logs before setTimeout zero.”',
+  },
+  'js-es6-features': {
+    why: 'Modern syntax is expected in every coding round.',
+    steps: [
+      ['Destructuring', 'const { name, age } = user; const [a, b] = arr;'],
+      ['Spread', 'Copy or merge: { ...user, age: 30 }, [...a, ...b].'],
+      ['Rest', 'Collect the remaining items: function f(...args).'],
+      ['Optional chaining & ??', 'user?.address?.city ?? "Unknown".'],
+    ],
+    hinglish: 'Destructuring se object/array se values nikalna aasaan, spread se copy/merge, aur ?. se bina crash kiye andar ki value padhna.',
+    say: '“ES6+ adds destructuring for unpacking, spread for shallow copies and merges, rest parameters for variable arguments, template literals, optional chaining to safely read nested properties, and nullish coalescing, which only falls back on null or undefined — unlike || which also treats 0 and empty strings as falsy.”',
+  },
+  'js-array-methods': {
+    why: 'You will use these in every coding round, and writing a polyfill is a common task.',
+    steps: [
+      ['map', 'Transform every item → new array of the same length.'],
+      ['filter', 'Keep items that pass a test.'],
+      ['reduce', 'Combine all items into one value (sum, object, grouping).'],
+      ['find / some / every', 'Search or check conditions.'],
+      ['Polyfill', 'Write your own version on Array.prototype to show you understand it.'],
+    ],
+    hinglish: 'map har item ko badalta hai, filter chhaant ta hai, reduce sabko mila ke ek value banata hai. Interview mein inka apna version (polyfill) likhwate hain.',
+    say: '“map transforms each element, filter selects, and reduce accumulates into a single value; find, some and every search and test. They don’t mutate the original array, unlike sort, splice and reverse. A polyfill re-implements one on Array.prototype using a loop and the callback’s (item, index, array) arguments.”',
+  },
+  'js-debounce-throttle': {
+    why: 'A top machine-coding question for frontend roles.',
+    steps: [
+      ['Problem', 'Events like typing or scrolling fire dozens of times a second.'],
+      ['Debounce', 'Wait until the user stops for X ms, then run once (search box).'],
+      ['Throttle', 'Run at most once every X ms while it keeps firing (scroll, resize).'],
+      ['How', 'Closures + setTimeout / timestamps.'],
+    ],
+    hinglish: 'Debounce: user rukega tab chalega (search box). Throttle: chahe jitni baar event aaye, har X ms mein sirf ek baar chalega (scroll).',
+    say: '“Debounce delays a function until events stop for a given time — ideal for search-as-you-type. Throttle guarantees at most one call per interval — ideal for scroll or resize. Both use closures to keep a timer or last-run timestamp between calls.”',
+  },
+  'js-dom-events': {
+    why: 'Bubbling and delegation are asked in every frontend interview.',
+    steps: [
+      ['Capturing', 'The event travels down from window to the target.'],
+      ['Target', 'The element that was clicked.'],
+      ['Bubbling', 'The event travels back up through every parent.'],
+      ['Delegation', 'Put one listener on a parent and check event.target — works for new children too.'],
+    ],
+    hinglish: 'Click hone pe event pehle neeche jaata hai, phir parents tak upar bubble karta hai. Isliye 100 buttons pe 100 listeners ki jagah parent pe ek listener laga do — delegation.',
+    say: '“DOM events go through capturing, target and bubbling phases. Event delegation attaches one listener to a common ancestor and uses event.target to handle children, which saves memory and works for elements added later. stopPropagation stops bubbling; preventDefault stops the browser’s default action.”',
+  },
+  'js-browser-storage': {
+    why: 'Storage and page-load questions are common in frontend rounds.',
+    steps: [
+      ['localStorage', 'Stays until cleared, ~5 MB, same origin, JS can read it.'],
+      ['sessionStorage', 'Cleared when the tab closes.'],
+      ['Cookies', 'Small, sent with every request; httpOnly cookies are safe from JS (good for auth).'],
+      ['Page load', 'HTML → DOM, CSS → CSSOM, render tree, layout, paint; scripts can block parsing (use defer).'],
+    ],
+    hinglish: 'localStorage hamesha rehta hai, sessionStorage tab band hone tak, cookies har request ke saath server ko jaati hain. Token ke liye httpOnly cookie safe hai.',
+    say: '“localStorage persists across sessions, sessionStorage lasts per tab, and both are accessible to JavaScript. Cookies are sent with requests and can be httpOnly, secure and SameSite, making them safer for auth tokens. For page load I mention the critical rendering path and using defer or async for scripts.”',
+  },
+  'js-generators-modules': {
+    why: 'Shows breadth in modern JavaScript.',
+    steps: [
+      ['ES modules', 'export / import split code into files with clear dependencies.'],
+      ['Generators', 'function* with yield can pause and resume, producing values lazily.'],
+      ['Map / Set', 'Map = any key type, keeps insertion order; Set = unique values.'],
+      ['WeakMap / WeakSet', 'Keys are held weakly, so they don’t stop garbage collection.'],
+    ],
+    hinglish: 'Modules se code alag files mein bantta hai. Generator ruk-ruk ke values deta hai. Map mein koi bhi key, Set mein unique values, aur WeakMap memory leak nahi hone deta.',
+    say: '“ES modules give static imports and exports, enabling tree-shaking. Generators pause at yield and resume on next(), useful for lazy sequences. Map allows any key type with insertion order, Set stores unique values, and WeakMap holds object keys weakly so they can be garbage collected.”',
+  },
+  'js-memory-security': {
+    why: 'Senior frontend rounds ask about leaks and XSS.',
+    steps: [
+      ['Garbage collection', 'Objects that nothing can reach are freed (mark-and-sweep).'],
+      ['Leaks', 'Forgotten timers, listeners, global variables, detached DOM nodes.'],
+      ['XSS', 'Attacker’s script runs in your page through unescaped user input.'],
+      ['Defence', 'Escape output, avoid innerHTML with user data, use CSP and httpOnly cookies.'],
+    ],
+    hinglish: 'Jis object tak koi pahunch nahi sakta, JS use khud saaf kar deta hai. Leak tab hota hai jab hum bhool ke reference pakde rehte hain. XSS mein attacker ka script tumhare page pe chal jaata hai.',
+    say: '“JS uses mark-and-sweep garbage collection: unreachable objects are freed. Leaks come from lingering references — timers, listeners, globals and closures. XSS injects scripts through unescaped input; I prevent it by escaping output, avoiding innerHTML with user data, using a Content Security Policy and httpOnly cookies.”',
+  },
+};

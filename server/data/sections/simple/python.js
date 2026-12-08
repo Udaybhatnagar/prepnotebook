@@ -1,0 +1,116 @@
+export default {
+  'py-basics-types': {
+    why: 'Mutability causes the most common Python bugs and output questions.',
+    steps: [
+      ['Names point to objects', 'a = [1] means the name a points to a list object.'],
+      ['Immutable', 'int, float, str, tuple, frozenset — “changing” them makes a new object.'],
+      ['Mutable', 'list, dict, set — can be changed in place.'],
+      ['Shared references', 'b = a means both names point to the same list.'],
+    ],
+    hinglish: 'Python mein variable ek naam hai jo object ki taraf ishaara karta hai. List, dict badal sakte hain (mutable); int, string, tuple nahi (immutable).',
+    say: '“In Python, variables are references to objects. Immutable types like int, str and tuple can’t change in place; mutable types like list, dict and set can. Assignment copies the reference, not the object, which is why changing a list through one name shows up through another.”',
+  },
+  'py-collections': {
+    why: 'Choosing the right collection is asked in almost every Python round.',
+    steps: [
+      ['list', 'Ordered, changeable, allows duplicates.'],
+      ['tuple', 'Ordered, fixed — good for records and dict keys.'],
+      ['set', 'Unique items, very fast “in” checks.'],
+      ['dict', 'Key → value, fast lookups, keeps insertion order.'],
+      ['Comprehensions', '[x*x for x in nums if x > 0] — short and readable.'],
+    ],
+    hinglish: 'List badal sakti hai, tuple fixed hai, set mein duplicates nahi, dict mein key-value. Comprehension se ek line mein nayi list ban jaati hai.',
+    say: '“Lists are ordered and mutable, tuples ordered and immutable, sets store unique hashable items with O(1) membership, and dicts map keys to values with O(1) average lookup and insertion order. Comprehensions build them concisely.”',
+  },
+  'py-functions-args': {
+    why: '*args/**kwargs and the mutable default trap are standard questions.',
+    steps: [
+      ['*args', 'Extra positional arguments → a tuple.'],
+      ['**kwargs', 'Extra keyword arguments → a dict.'],
+      ['Default values', 'Evaluated once — never use a list or dict as a default; use None.'],
+      ['lambda', 'Small one-line anonymous function: key=lambda u: u.age.'],
+    ],
+    hinglish: '*args extra values ko tuple mein, **kwargs extra naam wale values ko dict mein le aata hai. Default argument mein list mat do — None do.',
+    say: '“*args collects extra positional arguments into a tuple and **kwargs collects keyword arguments into a dict. Default arguments are evaluated once at definition, so mutable defaults are shared across calls — I default to None instead. Lambdas are small anonymous functions for things like sort keys.”',
+  },
+  'py-oop': {
+    why: 'Python OOP and dunder methods appear in most backend Python interviews.',
+    steps: [
+      ['__init__', 'Sets up the object’s data.'],
+      ['self', 'The object itself, passed automatically.'],
+      ['Dunder methods', '__str__, __repr__, __len__, __eq__ customise built-in behaviour.'],
+      ['@property', 'Use a method like an attribute, with validation.'],
+      ['Class vs static methods', '@classmethod gets the class; @staticmethod gets nothing.'],
+    ],
+    hinglish: '__init__ object banate waqt chalta hai, self matlab yehi object. Dunder methods se apni class ko print, compare, len jaise kaam sikhate hain.',
+    say: '“Python classes initialise state in __init__, with self as the instance. Dunder methods like __repr__, __eq__ and __len__ integrate objects with built-in operations. @property adds computed or validated attributes, @classmethod receives the class — handy for alternative constructors — and @staticmethod is a namespaced function.”',
+  },
+  'py-decorators': {
+    why: 'A favourite Python interview question — often “write a timing decorator”.',
+    steps: [
+      ['Functions are objects', 'You can pass and return them.'],
+      ['Wrap', 'A decorator takes a function and returns a wrapper function.'],
+      ['Add behaviour', 'The wrapper does something before/after calling the original.'],
+      ['@ syntax', '@timer above a function means func = timer(func).'],
+      ['functools.wraps', 'Keeps the original name and docstring.'],
+    ],
+    hinglish: 'Decorator ek function ko lapet ke (wrap karke) usme extra kaam jod deta hai — jaise time naapna ya login check — original code badle bina.',
+    say: '“A decorator is a callable that takes a function and returns a new one, usually a wrapper that adds behaviour before or after the call — logging, timing, caching, auth. @decorator is shorthand for reassigning the function, and functools.wraps preserves its metadata.”',
+  },
+  'py-generators': {
+    why: 'Memory-efficient code with generators is a common intermediate question.',
+    steps: [
+      ['Iterator', 'An object with __next__ that gives one item at a time.'],
+      ['Generator function', 'Uses yield instead of return.'],
+      ['Pauses and resumes', 'Each next() continues from the last yield.'],
+      ['Lazy', 'Values are made only when needed — great for huge files.'],
+    ],
+    hinglish: 'Generator ek-ek karke values deta hai (yield), poori list memory mein nahi banata. Badi file line by line padhne ke liye best.',
+    say: '“Iterators implement __iter__ and __next__. Generators are the easy way to create them: a function with yield pauses and resumes, producing values lazily, so they use constant memory for large or infinite sequences. Generator expressions are the comprehension-style form.”',
+  },
+  'py-exceptions-files': {
+    why: 'Shows you write safe, production-ready code.',
+    steps: [
+      ['try / except', 'Catch specific exceptions, not a bare except.'],
+      ['else', 'Runs if no exception happened.'],
+      ['finally', 'Always runs — cleanup.'],
+      ['with', 'Context managers close files/connections automatically, even on errors.'],
+    ],
+    hinglish: 'Error ko try/except se pakdo, aur file kholne ke liye with use karo — wo khud file band kar dega, error aaye tab bhi.',
+    say: '“I catch specific exceptions with try/except, use else for code that should run only on success and finally for cleanup, and raise custom exceptions where useful. with statements use context managers — __enter__ and __exit__ — to guarantee resources like files are released.”',
+  },
+  'py-gil-concurrency': {
+    why: 'The most asked advanced Python question.',
+    steps: [
+      ['GIL', 'Only one thread runs Python bytecode at a time in CPython.'],
+      ['Threads', 'Good for waiting (I/O: network, disk) — the GIL is released while waiting.'],
+      ['Multiprocessing', 'Separate processes, each with its own GIL — true parallel CPU work.'],
+      ['asyncio', 'One thread, many tasks with async/await — great for many network calls.'],
+    ],
+    hinglish: 'GIL ki wajah se Python threads ek saath CPU ka kaam nahi kar paate. Waiting wale kaam ke liye threads/asyncio, bhaari calculation ke liye multiprocessing.',
+    say: '“CPython’s GIL lets only one thread execute bytecode at a time, so threads help with I/O-bound work but not CPU-bound work. For CPU-bound tasks I use multiprocessing or native libraries that release the GIL; for many concurrent I/O operations, asyncio is very efficient.”',
+  },
+  'py-memory': {
+    why: 'Shallow vs deep copy is a classic Python output question.',
+    steps: [
+      ['Reference counting', 'Each object counts its references; at 0 it is freed.'],
+      ['Cycle collector', 'Finds objects that only point to each other.'],
+      ['Shallow copy', 'New outer container, same inner objects (copy.copy, list[:]).'],
+      ['Deep copy', 'Copies everything inside too (copy.deepcopy).'],
+    ],
+    hinglish: 'Shallow copy mein bahar ka dabba naya, andar ki cheezein wahi. Deep copy mein sab kuch naya. Nested list badalne pe farak dikhta hai.',
+    say: '“CPython frees objects when their reference count hits zero, with a generational garbage collector for cycles. A shallow copy creates a new container that shares nested objects; a deep copy recursively copies them, so changes to nested items don’t leak between copies.”',
+  },
+  'py-modules-env': {
+    why: 'Practical setup questions for any Python job.',
+    steps: [
+      ['Module', 'A .py file you can import.'],
+      ['Package', 'A folder of modules.'],
+      ['pip', 'Installs packages from PyPI.'],
+      ['Virtual environment', 'python -m venv .venv — separate packages per project.'],
+      ['Pin versions', 'requirements.txt or pyproject.toml.'],
+    ],
+    hinglish: 'Har project ka apna virtual environment banao taaki ek project ke packages doosre se na takraayein, aur versions requirements.txt mein likho.',
+    say: '“A module is a Python file and a package is a directory of modules. I isolate each project’s dependencies in a virtual environment, install with pip, and pin versions in requirements.txt or pyproject.toml for reproducible builds. if __name__ == \'__main__\' guards script-only code.”',
+  },
+};

@@ -1,0 +1,126 @@
+export default {
+  'oops-class-object': {
+    why: 'The very first OOPs question — and every other OOPs answer builds on it.',
+    steps: [
+      ['Class', 'A blueprint that lists data (fields) and actions (methods).'],
+      ['Object', 'A real thing made from the class, with its own values.'],
+      ['Many objects', 'One Car class → many car objects with different colours.'],
+      ['Memory', 'The class is a design; each object takes memory when created.'],
+    ],
+    hinglish: 'Class ek naksha (blueprint) hai, object us naksh se bana asli ghar. Ek class se kai objects ban sakte hain, har ek ki apni values.',
+    say: '“A class is a blueprint that defines state and behaviour; an object is an instance of that class with its own state in memory. For example, a Car class defines colour and drive(); each car object has its own colour.”',
+  },
+  'oops-constructors': {
+    why: 'Asked in Java/C++ rounds: types of constructors, this, copy constructor.',
+    steps: [
+      ['Constructor', 'Runs automatically when an object is created; sets starting values.'],
+      ['Types', 'Default (no args), parameterised, copy (from another object).'],
+      ['this', 'Refers to the current object — this.name = name.'],
+      ['Destructor', 'Runs when the object is destroyed (C++); Java uses garbage collection instead.'],
+    ],
+    hinglish: 'Constructor object bante hi apne aap chalta hai aur shuruaati values set karta hai. this ka matlab “yehi object”.',
+    say: '“A constructor initialises a new object and has the class name with no return type. There are default, parameterised and copy constructors, and they can be overloaded. this refers to the current instance. C++ has destructors for cleanup; Java relies on garbage collection.”',
+  },
+  'oops-encapsulation': {
+    why: 'One of the four pillars — always asked.',
+    steps: [
+      ['Make data private', 'Outsiders can’t change fields directly.'],
+      ['Expose methods', 'Public getters/setters or actions like deposit().'],
+      ['Check rules inside', 'deposit() refuses negative amounts.'],
+      ['Benefit', 'Object stays valid; internal code can change without breaking users.'],
+    ],
+    hinglish: 'Data ko private rakho aur sirf methods ke through badalne do — jaise ATM se paisa nikalte ho, bank ki tijori mein haath nahi daalte.',
+    say: '“Encapsulation bundles data with the methods that operate on it and restricts direct access using access modifiers. Changes go through methods that enforce rules, which protects invariants and lets the implementation change without affecting callers.”',
+  },
+  'oops-abstraction': {
+    why: 'Abstraction vs encapsulation and abstract class vs interface are classic questions.',
+    steps: [
+      ['Show what, hide how', 'Users see start(), not the engine details.'],
+      ['Abstract class', 'Can have some code and some unfinished (abstract) methods; single inheritance.'],
+      ['Interface', 'A contract of methods to implement; a class can implement many.'],
+      ['Program to the interface', 'Code depends on PaymentMethod, not on UPI or Card directly.'],
+    ],
+    hinglish: 'Abstraction mein sirf “kya karta hai” dikhate hain, “kaise” chhupa dete hain — car chalane ke liye engine samajhna zaroori nahi.',
+    say: '“Abstraction exposes essential behaviour and hides implementation details. Abstract classes can share state and partial implementation; interfaces define a contract a class can implement alongside others. Abstraction is about design-level hiding of complexity; encapsulation is about hiding data.”',
+  },
+  'oops-inheritance': {
+    why: 'Pillar #3, plus types of inheritance and the diamond problem.',
+    steps: [
+      ['Parent class', 'Common fields and methods (Vehicle).'],
+      ['Child class', 'extends the parent, reuses its code, adds its own (Car, Bike).'],
+      ['Types', 'Single, multilevel, hierarchical, multiple (via interfaces in Java), hybrid.'],
+      ['Use carefully', 'Only for true “is-a” relationships; prefer composition otherwise.'],
+    ],
+    hinglish: 'Child class parent ki cheezein virasat mein le leti hai aur apni nayi jod sakti hai — Car ek Vehicle hai.',
+    say: '“Inheritance lets a subclass reuse and extend a superclass for an is-a relationship. Types include single, multilevel, hierarchical and multiple; Java avoids the diamond problem by allowing multiple inheritance only through interfaces. I prefer composition when the relationship is has-a.”',
+  },
+  'oops-polymorphism': {
+    why: 'Pillar #4 — overloading vs overriding is asked in almost every OOPs round.',
+    steps: [
+      ['One name, many forms', 'The same method call behaves differently.'],
+      ['Overloading (compile time)', 'Same name, different parameters in the same class: add(int,int), add(double,double).'],
+      ['Overriding (run time)', 'Child redefines a parent method with the same signature.'],
+      ['Dynamic dispatch', 'Shape s = new Circle(); s.draw() calls Circle’s draw.'],
+    ],
+    hinglish: 'Ek naam, kai roop. Overloading mein parameters alag, overriding mein child parent ka method apne tareeke se likhta hai.',
+    say: '“Polymorphism means one interface, many implementations. Compile-time polymorphism is method overloading — same name, different parameters. Run-time polymorphism is overriding — a subclass redefines a method and the call is resolved by the object’s actual type through dynamic dispatch.”',
+  },
+  'oops-relationships': {
+    why: 'Needed for low-level design and UML questions.',
+    steps: [
+      ['Association', 'Any “uses” link: Teacher teaches Student.'],
+      ['Aggregation', 'Weak has-a: Department has Teachers; teachers survive if it closes.'],
+      ['Composition', 'Strong has-a: House has Rooms; rooms die with the house.'],
+      ['Prefer composition over inheritance', 'More flexible and easier to change.'],
+    ],
+    hinglish: 'Association = bas jaan-pehchaan. Aggregation = rishta hai par alag reh sakte hain. Composition = ek ke bina doosra nahi (ghar aur kamre).',
+    say: '“Association is a general relationship between objects. Aggregation is a weak has-a where the part can exist independently; composition is a strong has-a where the part’s lifecycle depends on the whole. I favour composition over inheritance for flexibility.”',
+  },
+  'oops-solid': {
+    why: 'SOLID is asked in almost every mid-level and LLD interview.',
+    steps: [
+      ['S – Single responsibility', 'One class, one reason to change.'],
+      ['O – Open/closed', 'Add new behaviour by adding code, not editing old code.'],
+      ['L – Liskov substitution', 'A child must work wherever the parent works.'],
+      ['I – Interface segregation', 'Small focused interfaces, not one giant one.'],
+      ['D – Dependency inversion', 'Depend on interfaces, not concrete classes.'],
+    ],
+    hinglish: 'SOLID paanch rules hain jo code ko chhota, badalne mein aasaan aur test karne layak rakhte hain — har class ka ek kaam, naya feature jodo purana todo mat.',
+    say: '“SOLID stands for Single responsibility, Open–closed, Liskov substitution, Interface segregation and Dependency inversion. Together they keep classes focused, extensible without modification, safely substitutable, with lean interfaces, and decoupled through abstractions — which makes code testable and maintainable.”',
+  },
+  'oops-design-patterns': {
+    why: 'LLD and senior rounds expect you to name and use common patterns.',
+    steps: [
+      ['Singleton', 'Exactly one instance (logger, config).'],
+      ['Factory', 'A method decides which class to create.'],
+      ['Strategy', 'Swap algorithms at runtime (payment methods, sorting).'],
+      ['Observer', 'When one object changes, subscribers are notified (events, notifications).'],
+    ],
+    hinglish: 'Design patterns purani aur aazmaayi hui solutions hain aam problems ke liye — Singleton ek hi object, Factory object banane ka kaam, Strategy algorithm badalna, Observer notification.',
+    say: '“Design patterns are reusable solutions, grouped as creational, structural and behavioural. Singleton ensures one instance, Factory encapsulates object creation, Strategy makes algorithms interchangeable, and Observer notifies subscribers of state changes — I pick them only when they simplify the design.”',
+  },
+  'oops-lld': {
+    why: 'LLD rounds (parking lot, BookMyShow, Splitwise) are standard at product companies.',
+    steps: [
+      ['Clarify requirements', 'What must the system do? Any limits?'],
+      ['Find entities', 'Nouns become classes: ParkingLot, Floor, Spot, Vehicle, Ticket.'],
+      ['Define relationships and methods', 'Who has whom, who does what.'],
+      ['Apply patterns and SOLID', 'Strategy for pricing, Factory for vehicles.'],
+      ['Write core code', 'Key classes and one main flow (park → ticket → pay).'],
+    ],
+    hinglish: 'LLD mein pehle requirements poochho, phir nouns se classes banao, unke rishte aur methods socho, aur SOLID/patterns lagao.',
+    say: '“For LLD I clarify requirements, identify entities and their relationships, define class responsibilities and interfaces, apply SOLID and suitable patterns like Strategy or Factory, then code the main flow and discuss extensibility and concurrency.”',
+  },
+  'oops-exceptions-generics': {
+    why: 'Common in Java/C++ OOPs rounds.',
+    steps: [
+      ['try', 'Code that might fail.'],
+      ['catch', 'Handle a specific error.'],
+      ['finally', 'Always runs — close files and connections.'],
+      ['Checked vs unchecked (Java)', 'Checked must be handled or declared; unchecked are programming bugs.'],
+      ['Generics', 'List<String> — type-safe code that works for many types.'],
+    ],
+    hinglish: 'Error aaye toh program crash na ho — try mein risky code, catch mein sambhalo, finally mein safai. Generics se ek hi code kai types ke liye type-safe chalta hai.',
+    say: '“Exceptions separate error handling from normal flow with try, catch and finally. In Java, checked exceptions must be declared or handled; unchecked ones signal bugs. Generics provide compile-time type safety and reuse, like List<String>, avoiding casts.”',
+  },
+};

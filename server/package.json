@@ -1,0 +1,20 @@
+{
+  "name": "prepnotebook-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + PostgreSQL API for PrepNotebook",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/index.js",
+    "start": "node --env-file=.env src/index.js",
+    "db:reset-content": "node --env-file=.env db/setup.js --reset-content",
+    "db:setup": "node --env-file=.env db/setup.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
