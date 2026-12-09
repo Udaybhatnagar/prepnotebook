@@ -12,6 +12,7 @@ React (Vite) + Node.js/Express + PostgreSQL (Neon), with light and dark themes. 
 - **Company wise** — the top LeetCode problems for 18 companies (Amazon, Google, Microsoft, Meta, Apple, Adobe, Flipkart, Uber, Goldman Sachs, Atlassian, Walmart Labs, Salesforce, Oracle, Bloomberg, PayPal, Swiggy, Zomato, Paytm), ranked by frequency, plus how each interview loop usually goes.
 - **Tags everywhere** — mark lessons read, questions “I can answer”, problems solved, and tag anything ★ Important or ↻ Need revision. It all saves to your database and shows up on the Revision page.
 - **Search** across lessons, questions, problems and companies.
+- **★ Premium** (`/premium`) — upload your resume PDF and get an AI mock interview about your own projects (text or voice) with a scored report, an honest **Roast my resume**, and **Fix my resume** rewrites. Premium is ₹199 per month, shown as text on the upgrade page. There is no payment gateway: users ask the admin, and the admin turns Premium on for their account.
 
 ---
 
@@ -73,12 +74,16 @@ prepnotebook/
 │       └── pages/          Landing, Auth (login/signup), Dashboard, Learn, Section, Lesson,
 │                           DsaHome, DsaTopic, Companies, Company, Revision, Search,
 │                           Admin, AdminUser
+│                           premium/  Premium home, live interview, report, roast, fix, upgrade
 ├── server/                 Express API
 │   ├── src/index.js        app + serves client/dist in production
 │   ├── src/routes.js       learning + progress endpoints (per user)
 │   ├── src/auth.js         sign-up, log-in, sessions, password hashing
 │   ├── src/admin*.js       admin analytics, user actions, CMS and audit logging
 │   ├── src/track.js        public page-view tracking
+│   ├── src/premium.js      Premium API (resume, interviews, roast, fix, limits)
+│   ├── src/premium-access.js  the one "is this user premium?" rule + requirePremium
+│   ├── src/ai/             generateJSON(): Gemini → Groq fallback, mock mode, prompts, validators
 │   ├── src/db.js           Postgres connection
 │   ├── db/schema.sql       tables
 │   ├── db/setup.js         creates tables + loads content (npm run db:setup)
@@ -98,6 +103,63 @@ Open `/admin` from the header after signing in as an administrator. The three ar
 - **Overview & Views** shows views today, seven-day views and unique visitors, sign-ups, conversion, daily and weekly active users, and 30 days of views. The 7/30/90-day selector applies to the rankings, device split and conversion. Conversion divides all sign-ups in the period by unique landing-page visitors in that period. It measures a site-wide ratio across those two groups. Lesson and DSA rankings count users who currently have the item marked done and completed it in the selected period. The existing 14-day sign-up chart is at the bottom. Page views use a random browser ID, a pathname, the referrer origin and a device category. Tracking skips admin pages.
 - **Users** provides the registered-user table, search, sort, CSV export and account details. Open an account or use its **⋯** menu to grant or remove admin access, suspend or unsuspend, end sessions, reset progress, set a new password or delete the account. `ADMIN_EMAIL` admins are protected from demotion. Deletion requires typing the account email and reset requires confirmation. Suspension and password changes end all existing sessions. The activity log shows the latest 100 user and content changes.
 - **Content** lists sections and their lesson and question counts. Open a section to edit its details and Hindi videos, manage its tracks and track videos, or search and reorder lessons by track and level. Deleting a track lets you choose where to move its lessons. Use **New lesson** to add content, videos and questions in one form. Preview shares the live lesson layout. Save as **Draft** while editing and choose **Published** when ready. Duplicating creates a draft with new question IDs. Editing or reordering an existing question keeps its ID and saved progress. Deleting a lesson or section removes the related lesson and question progress.
+
+## Premium (AI interview + resume)
+
+Premium adds three tools at `/premium`: **AI interview** (8 questions planned from the user's resume, with follow-ups, then a scored report that links to real lessons), **Roast my resume** (weaknesses ranked big → small, an ATS check and missing keywords) and **Fix my resume** (before → after rewrites the user can accept, copy, regenerate and download as a Markdown resume).
+
+### 1. Get free API keys and set the env vars
+
+1. Gemini: sign in at https://aistudio.google.com/apikey and create a key.
+2. Groq (backup when Gemini is busy): create a key at https://console.groq.com/keys.
+3. Add them to `server/.env` (never to the client, and never commit them):
+
+   ```bash
+   GEMINI_API_KEY=your-gemini-key
+   GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3-flash-preview
+   GROQ_API_KEY=your-groq-key
+   GROQ_MODEL=openai/gpt-oss-120b
+   AI_PROVIDERS=gemini,groq
+   ```
+
+   Model IDs change often, so check the providers' model lists. If a model ID is rejected, the server log says which variable to fix. A model variable may list backups separated by commas; they are tried in order. Requests go to the providers in `AI_PROVIDERS` order. On a rate limit or "overloaded" reply, the server waits up to twice if the provider asks for a short pause (up to 15 s each). After that, or after a retired model ID, a 20-second timeout or two invalid replies (each reply is checked against the expected shape), it moves to the next model, then the next provider. One request never takes longer than `AI_TOTAL_BUDGET_MS` (45 s). Pick fast "flash-lite" style models: slower thinking models can take 40 s or more per call.
+4. Run `npm install --prefix server` (adds the `unpdf` PDF-text library) and `npm run db:setup` (adds the Premium tables), then restart the API.
+
+**Mock mode for development.** With `AI_PROVIDERS=mock`, or in development with no key set, the AI returns realistic sample answers instantly, so every screen works offline. Premium pages show a "Demo mode" note while mock mode is on. Production (`NODE_ENV=production`) never falls back to mock silently.
+
+### 2. Make someone premium (₹199/month, arranged with the admin — no payment gateway)
+
+- **Directly:** Admin → Users → open a user → **Premium** card. Choose an optional **Until** date (or **1 month**, **3 months**, **No end date**) and press **Make premium**. Use **Remove premium** to take it away. Access ends at the end of the chosen day in `APP_TIMEZONE`.
+- **From a request:** a free user opens `/premium` (or `/premium/upgrade`) and presses **Request Premium**, with an optional message. Admin → Overview shows the **Premium users** count, how many requests are waiting, and a **Premium requests** list with **Approve** (optional end date) and **Decline**.
+- Admins and `ADMIN_EMAIL` accounts are always premium. In the Users table, **★ PRO** marks premium users, and the **★ Premium only** toggle filters them. Every grant, removal, approval and decline appears in the activity log.
+
+### 3. Daily limits
+
+Per premium user, per day in `APP_TIMEZONE`: `PREMIUM_DAILY_INTERVIEWS=3`, `PREMIUM_DAILY_ROASTS=10` and `PREMIUM_DAILY_FIXES=10` (defaults). "Try another version" on a fix counts against a separate allowance of 5× the fix limit, and resume uploads are capped at 10 a day. Admins are unlimited. Failed AI calls are not counted. Each user can also make only one AI request every 3 seconds per action, which stops double-clicks.
+
+### 4. Privacy
+
+- The PDF file is never stored. Only its extracted text (max 3 pages, 2 MB, about 20,000 characters) and an AI-extracted profile are saved in `resumes`. Users can delete it any time from the Premium page. Past interviews, roasts and fixes stay in their history until the account is deleted.
+- Resume text and interview answers are sent to the configured AI provider. **Free tiers may use submitted data to improve their models** — check Google's and Groq's terms before using real resumes in production.
+- Voice answers use the browser's Web Speech API (Chrome and Edge). No audio is uploaded or stored — only the final text.
+- Server logs record only the provider, status, latency and token counts, never prompts or resume text.
+- Prompts treat the resume as data and tell the model to ignore instructions inside it. Fixes must not invent experience; unknown numbers become `[placeholders]` for the user to fill in truthfully. Roasts criticise the resume, never the person.
+
+### Premium API
+
+All routes need a signed-in user; everything except `/status` and `/request` also needs Premium (otherwise `403 { code: 'PREMIUM_REQUIRED' }`).
+
+| Route | Purpose |
+|---|---|
+| `GET /api/premium/status`, `POST /api/premium/request` | Plan, limits and today's usage; request Premium |
+| `POST/GET/DELETE /api/premium/resume` | Upload `{ fileName, dataBase64 }` (PDF), read (`?withText=1`), delete |
+| `POST /api/premium/interviews`, `GET /api/premium/interviews[/:id]` | Start (`{ role, level, mode }`), history, one interview |
+| `POST /api/premium/interviews/:id/answer` · `/skip` · `/finish` | Answer (`{ text }`), skip, build the report |
+| `POST /api/premium/roast`, `GET /api/premium/roasts[/:id|latest]` | Roast (`{ role, spice }`), history |
+| `POST /api/premium/fix`, `GET /api/premium/fixes[/:id|latest]` | Fixes for a roast (`{ role, roastId? }`), history |
+| `PATCH /api/premium/fix/:id/items/:itemId`, `POST …/regenerate` | Accept/unaccept a fix, write another version |
+| `PUT /api/admin/users/:id/premium` | Admin: `{ premium, until: 'YYYY-MM-DD' | null, note? }` |
+| `GET /api/admin/premium-requests`, `POST …/:id/approve` · `/decline` | Admin: requests |
 
 ## Database commands
 

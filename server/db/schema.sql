@@ -194,3 +194,72 @@ CREATE TABLE IF NOT EXISTS content_seed_exclusions (
   PRIMARY KEY (item_type, item_key)
 );
 CREATE INDEX IF NOT EXISTS progress_item_idx ON progress (item_type, item_key);
+
+-- ---------------------------------------------------------------- premium (AI interview + resume tools)
+-- A user is premium when: role = 'admin', OR email is in ADMIN_EMAIL,
+-- OR (is_premium AND (premium_until IS NULL OR premium_until > now())). See src/premium-access.js.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_until TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_granted_by INT REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_granted_at TIMESTAMPTZ;
+
+-- Only the extracted text is kept; the PDF file itself is never stored.
+CREATE TABLE IF NOT EXISTS resumes (
+  user_id     INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  file_name   TEXT NOT NULL,
+  pages       INT  NOT NULL,
+  text        TEXT NOT NULL,
+  profile     JSONB NOT NULL DEFAULT '{}',
+  uploaded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS interviews (
+  id            SERIAL PRIMARY KEY,
+  user_id       INT  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role          TEXT NOT NULL,
+  level         TEXT NOT NULL CHECK (level IN ('easy', 'medium', 'hard')),
+  mode          TEXT NOT NULL CHECK (mode IN ('text', 'voice')),
+  status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'finished', 'abandoned')),
+  plan          JSONB NOT NULL DEFAULT '[]',
+  messages      JSONB NOT NULL DEFAULT '[]',
+  current_index INT  NOT NULL DEFAULT 0,
+  report        JSONB,
+  score         NUMERIC(3,1),
+  started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at   TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS interviews_user_idx ON interviews (user_id, started_at DESC);
+
+CREATE TABLE IF NOT EXISTS resume_reviews (
+  id               SERIAL PRIMARY KEY,
+  user_id          INT  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind             TEXT NOT NULL CHECK (kind IN ('roast', 'fix')),
+  role             TEXT NOT NULL,
+  spice            TEXT CHECK (spice IN ('honest', 'spicy', 'extra')),
+  result           JSONB NOT NULL,
+  score            INT,
+  source_review_id INT REFERENCES resume_reviews(id) ON DELETE SET NULL,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS resume_reviews_user_idx ON resume_reviews (user_id, kind, created_at DESC);
+
+-- Daily AI limits, counted per APP_TIMEZONE day (same as the activity table).
+CREATE TABLE IF NOT EXISTS ai_usage (
+  user_id INT  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     DATE NOT NULL,
+  kind    TEXT NOT NULL,
+  count   INT  NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day, kind)
+);
+
+CREATE TABLE IF NOT EXISTS premium_requests (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  message    TEXT NOT NULL DEFAULT '',
+  status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'declined')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  decided_by INT REFERENCES users(id) ON DELETE SET NULL,
+  decided_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS premium_requests_one_pending ON premium_requests (user_id) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS premium_requests_status_idx ON premium_requests (status, created_at);

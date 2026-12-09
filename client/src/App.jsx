@@ -18,6 +18,12 @@ import Search from './pages/Search.jsx';
 import Admin, { AdminUsers } from './pages/Admin.jsx';
 import AdminUser from './pages/AdminUser.jsx';
 import { AdminContent, AdminSection, AdminLesson } from './pages/admin/Content.jsx';
+import PremiumHome from './pages/premium/Home.jsx';
+import PremiumInterview from './pages/premium/Interview.jsx';
+import PremiumReport from './pages/premium/Report.jsx';
+import PremiumRoast from './pages/premium/Roast.jsx';
+import PremiumFix from './pages/premium/Fix.jsx';
+import PremiumUpgrade from './pages/premium/Upgrade.jsx';
 
 // [pattern, component, access]  access: 'public' | 'guest' (logged-out only) | 'user' | 'admin'
 const ROUTES = [
@@ -36,6 +42,12 @@ const ROUTES = [
   ['/companies/:company', Company, 'user'],
   ['/revision', Revision, 'user'],
   ['/search', Search, 'user'],
+  ['/premium', PremiumHome, 'user'],
+  ['/premium/interview/:id', PremiumInterview, 'user'],
+  ['/premium/report/:id', PremiumReport, 'user'],
+  ['/premium/roast', PremiumRoast, 'user'],
+  ['/premium/fix', PremiumFix, 'user'],
+  ['/premium/upgrade', PremiumUpgrade, 'user'],
   ['/admin', Admin, 'admin'],
   ['/admin/users', AdminUsers, 'admin'],
   ['/admin/content', AdminContent, 'admin'],
@@ -129,6 +141,7 @@ function Header({ path, user }) {
           <Link {...navLink('/revision')}>
             Revision {revisionCount > 0 && <span className="count-pill">{revisionCount}</span>}
           </Link>
+          <Link {...navLink('/premium')} className={`premium-link ${active('/premium') ? 'active' : ''}`}>★ Premium</Link>
           {user.role === 'admin' && <Link {...navLink('/admin')} className={`admin-link ${active('/admin') ? 'active' : ''}`}>Admin</Link>}
         </nav>
         <form className="search-box" role="search" onSubmit={submit}>
@@ -229,7 +242,8 @@ export default function App() {
   }, [loc.path, loc.hash, Page]);
 
   useEffect(() => {
-    const titles = { '/': 'learn, practise, get hired', '/login': 'Log in', '/signup': 'Create account', '/dashboard': 'Dashboard', '/admin': 'Admin' };
+    const titles = { '/': 'learn, practise, get hired', '/login': 'Log in', '/signup': 'Create account', '/dashboard': 'Dashboard', '/admin': 'Admin',
+      '/premium': 'Premium', '/premium/roast': 'Roast my resume', '/premium/fix': 'Fix my resume', '/premium/upgrade': 'Get Premium' };
     document.title = `PrepNotebook — ${titles[loc.path] || 'Interview prep'}`;
   }, [loc.path]);
 

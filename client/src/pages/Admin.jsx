@@ -3,6 +3,7 @@ import { adminCsvUrl, api, Link, navigate, pct, useApi } from '../lib.jsx';
 import { Bar, ErrorState, Icon, Loading } from '../ui.jsx';
 import { AdminLayout } from './admin/Shared.jsx';
 import { UserActions } from './admin/UserActions.jsx';
+import { PremiumRequests } from './admin/PremiumCard.jsx';
 
 export function timeAgo(iso) {
   if (!iso) return '—';
@@ -22,6 +23,7 @@ const SORTS = [
   ['oldest', 'Oldest'],
   ['readiness', 'Most ready'],
   ['problems', 'Most DSA solved'],
+  ['premium', 'Premium first'],
   ['name', 'Name A–Z'],
 ];
 
@@ -44,8 +46,9 @@ function useDebounced(value, ms) {
 function UsersTable({ actor, onChange }) {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('active');
+  const [premiumOnly, setPremiumOnly] = useState(false);
   const dq = useDebounced(q, 250);
-  const { data: users, error, loading, reload } = useApi(() => api.adminUsers(dq, sort), [dq, sort]);
+  const { data: users, error, loading, reload } = useApi(() => api.adminUsers(dq, sort, premiumOnly), [dq, sort, premiumOnly]);
   const header = (key, label) => (
     <th scope="col">
       {key ? <button type="button" className={sort === key ? 'on' : ''} onClick={() => setSort(key)}>{label}{sort === key ? ' ↓' : ''}</button> : label}
@@ -61,6 +64,7 @@ function UsersTable({ actor, onChange }) {
             <label htmlFor="user-search" className="sr-only">Search users</label>
             <input id="user-search" type="search" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          <button type="button" className={`toggle imp ${premiumOnly ? 'on' : ''}`} aria-pressed={premiumOnly} onClick={() => setPremiumOnly(!premiumOnly)}>★ Premium only</button>
           <a href={adminCsvUrl} className="btn ghost">Export CSV</a>
           <label className="sr-only" htmlFor="user-sort">Sort users</label>
           <select id="user-sort" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -94,7 +98,7 @@ function UsersTable({ actor, onChange }) {
                         <td>
                           <span className="uname">
                             <span className="avatar">{initial(u.name)}</span>
-                            <span><b>{u.name} {u.role === 'admin' && <span className="chip admin" style={{ marginLeft: 4, padding: '1px 6px', fontSize: 10 }}>ADMIN</span>}</b><span>{u.email} {u.status === 'suspended' && <span className="chip rev">Suspended</span>}</span></span>
+                            <span><b>{u.name} {u.role === 'admin' && <span className="chip admin" style={{ marginLeft: 4, padding: '1px 6px', fontSize: 10 }}>ADMIN</span>}{u.premium && <span className="chip imp" title={u.alwaysPremium ? 'Always premium (admin)' : u.premiumUntil ? `Premium until ${fmtDay(u.premiumUntil)}` : 'Premium · no end date'} style={{ marginLeft: 4, padding: '1px 6px', fontSize: 10 }}>★ PRO</span>}</b><span>{u.email} {u.status === 'suspended' && <span className="chip rev">Suspended</span>}</span></span>
                           </span>
                         </td>
                         <td className="muted small">{fmtDay(u.createdAt)}</td>
@@ -198,7 +202,15 @@ export default function Admin() {
         <Kpi label="Registered users" value={o.users} note={`+${o.newThisWeek} this week`} />
         <Kpi label="Average readiness" value={`${o.averageReadiness}%`} />
         <Kpi label="Work done" value={o.problemsSolved + o.lessonsRead} note={`${o.problemsSolved} problems · ${o.lessonsRead} lessons`} />
+        <div className="card">
+          <div className="stat-label">Premium users</div>
+          <div className="big-num">{o.premiumUsers}</div>
+          {o.pendingPremiumRequests > 0
+            ? <a href="#premium-requests" className="stat-note" style={{ color: 'var(--link)', display: 'block' }}>{o.pendingPremiumRequests} request{o.pendingPremiumRequests === 1 ? '' : 's'} waiting →</a>
+            : <div className="stat-note">no requests waiting</div>}
+        </div>
       </div>
+      <PremiumRequests onChange={reload} />
       <DaysChart title="Views per day, last 30 days" values={a.dailyViews} compact />
       <div className="bento-2">
         <Ranking title="Top pages" rows={a.topPages} item={(r) => <span className="mono">{r.path}</span>} />

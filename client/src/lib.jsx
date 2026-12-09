@@ -101,12 +101,20 @@ async function request(path, options = {}) {
   } catch {
     throw new Error('Can’t reach the server. Is the API running (npm run dev in /server)?');
   }
-  const data = await res.json().catch(() => ({}));
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  const data = isJson ? await res.json().catch(() => ({})) : {};
   if (res.status === 401 && !path.startsWith('/auth/')) setAuth({ user: null, ready: true });
+  // The API always answers errors in JSON; a bare 5xx comes from the dev proxy or a gateway when the API is down or restarting.
+  if (!isJson && res.status >= 500) {
+    const err = new Error('Can’t reach the server right now (it may be restarting). Try again in a few seconds.');
+    err.status = res.status;
+    throw err;
+  }
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`);
     err.status = res.status;
     err.field = data.field;
+    err.code = data.code;
     throw err;
   }
   return data;
@@ -130,7 +138,10 @@ export const api = {
   signup: (name, email, password) => post('/auth/signup', { name, email, password }),
   logout: () => post('/auth/logout'),
   adminOverview: (days) => request(`/admin/overview?days=${part(days)}`),
-  adminUsers: (q, sort) => request(`/admin/users?q=${encodeURIComponent(q || '')}&sort=${encodeURIComponent(sort || 'active')}`),
+  adminUsers: (q, sort, premiumOnly) => request(`/admin/users?q=${encodeURIComponent(q || '')}&sort=${encodeURIComponent(sort || 'active')}${premiumOnly ? '&premium=1' : ''}`),
+  adminSetPremium: (id, data) => send(`/admin/users/${part(id)}/premium`, 'PUT', data),
+  adminPremiumRequests: (status = 'pending') => request(`/admin/premium-requests?status=${part(status)}`),
+  adminDecidePremium: (id, approve, data) => post(`/admin/premium-requests/${part(id)}/${approve ? 'approve' : 'decline'}`, data),
   adminUser: (id) => request(`/admin/users/${encodeURIComponent(id)}`),
   adminActivity: () => request('/admin/activity'),
   adminUserAction: (id, action, data) => action === 'delete'
@@ -160,6 +171,26 @@ export const api = {
   company: (slug) => request(`/companies/${encodeURIComponent(slug)}`),
   revision: () => request('/revision'),
   search: (q) => request(`/search?q=${encodeURIComponent(q)}`),
+  // Premium
+  premiumStatus: () => request('/premium/status'),
+  premiumRequest: (message) => post('/premium/request', { message }),
+  resume: (withText) => request('/premium/resume' + (withText ? '?withText=1' : '')),
+  uploadResume: (fileName, dataBase64) => post('/premium/resume', { fileName, dataBase64 }),
+  deleteResume: () => send('/premium/resume', 'DELETE'),
+  interviews: () => request('/premium/interviews'),
+  interview: (id) => request(`/premium/interviews/${part(id)}`),
+  startInterview: (data) => post('/premium/interviews', data),
+  answerInterview: (id, data) => post(`/premium/interviews/${part(id)}/answer`, data),
+  skipQuestion: (id) => post(`/premium/interviews/${part(id)}/skip`),
+  finishInterview: (id) => post(`/premium/interviews/${part(id)}/finish`),
+  roast: (data) => post('/premium/roast', data),
+  roasts: () => request('/premium/roasts'),
+  roastById: (id = 'latest') => request(`/premium/roasts/${part(id)}`),
+  fix: (data) => post('/premium/fix', data),
+  fixes: () => request('/premium/fixes'),
+  fixById: (id = 'latest') => request(`/premium/fixes/${part(id)}`),
+  setFixItem: (id, itemId, accepted) => send(`/premium/fix/${part(id)}/items/${part(itemId)}`, 'PATCH', { accepted }),
+  regenerateFixItem: (id, itemId) => post(`/premium/fix/${part(id)}/items/${part(itemId)}/regenerate`),
   setProgress: (type, key, patch) =>
     request(`/progress/${type}/${encodeURIComponent(key)}`, { method: 'PUT', body: JSON.stringify(patch) }),
 };

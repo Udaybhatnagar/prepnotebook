@@ -4,6 +4,7 @@ import { fmtDay, initial, timeAgo } from './Admin.jsx';
 
 import { UserActions } from './admin/UserActions.jsx';
 import { AdminLayout } from './admin/Shared.jsx';
+import { PremiumCard } from './admin/PremiumCard.jsx';
 
 const DIFF_COLOR = { Easy: 'var(--easy-bar)', Medium: 'var(--med-bar)', Hard: 'var(--hard-bar)' };
 const TYPE_LABEL = { topic: 'lesson', question: 'question', problem: 'problem' };
@@ -22,7 +23,7 @@ export default function AdminUser({ params, user }) {
         <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
           <span className="avatar lg">{initial(u.name)}</span>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <h1 style={{ fontSize: 26, fontWeight: 800 }}>{u.name} {u.role === 'admin' && <span className="chip admin">ADMIN</span>} {u.status === 'suspended' && <span className="chip rev">Suspended</span>}</h1>
+            <h1 style={{ fontSize: 26, fontWeight: 800 }}>{u.name} {u.role === 'admin' && <span className="chip admin">ADMIN</span>} {u.premium && <span className="chip imp">★ PRO</span>} {u.status === 'suspended' && <span className="chip rev">Suspended</span>}</h1>
             <div className="small muted" style={{ wordBreak: 'break-all' }}>{u.email} · joined {fmtDay(u.createdAt)} · last active {timeAgo(u.lastActiveAt)}</div>
           </div>
         </div>
@@ -38,6 +39,8 @@ export default function AdminUser({ params, user }) {
             else reload();
           }} />
         </section>
+
+        <PremiumCard key={`${u.premium}-${u.premiumUntil}`} u={u} onDone={reload} />
 
         <div className="bento">
           <div className="card"><div className="stat-label">Interview ready</div><div className="huge-num" style={{ fontSize: 48 }}>{u.readiness}%</div></div>
