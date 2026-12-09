@@ -9,10 +9,11 @@ React (Vite) + Node.js/Express + PostgreSQL (Neon), with light and dark themes. 
 - **Admin panel** (`/admin`) includes site analytics, user management and a browser editor for lessons and interview questions.
 - **TCS Prep** (`/learn/tcs-prep`) contains 60 original practice questions each in Aptitude, Reasoning and English, plus 19 candidate-reported TCS NQT coding exercises. The Foundation practice timer is optional. Answers are saved in the current browser.
 - **DSA** — 18 topics in learning order, Hindi video playlists you can watch on the page, key patterns, and 269 LeetCode problems split Easy / Medium / Hard.
-- **Company wise** — the top LeetCode problems for 18 companies (Amazon, Google, Microsoft, Meta, Apple, Adobe, Flipkart, Uber, Goldman Sachs, Atlassian, Walmart Labs, Salesforce, Oracle, Bloomberg, PayPal, Swiggy, Zomato, Paytm), ranked by frequency, plus how each interview loop usually goes.
+- **Company wise (★ Premium)** — the top LeetCode problems for 18 companies (Amazon, Google, Microsoft, Meta, Apple, Adobe, Flipkart, Uber, Goldman Sachs, Atlassian, Walmart Labs, Salesforce, Oracle, Bloomberg, PayPal, Swiggy, Zomato, Paytm), ranked by frequency, plus how each interview loop usually goes. Free accounts see the company grid and a short preview (the first 3 problems of each company, `COMPANY_FREE_PREVIEW`); the full lists and the "asked at" company tags are Premium.
+- **OA tests (★ Premium)** (`/oa`) — 30 timed, proctored multiple-choice online assessments (MERN, OOPs, Java, SQL, ML, AI — 5 tests each), graded on the server, with a topic breakdown, explanations and links back to the lessons.
 - **Tags everywhere** — mark lessons read, questions “I can answer”, problems solved, and tag anything ★ Important or ↻ Need revision. It all saves to your database and shows up on the Revision page.
 - **Search** across lessons, questions, problems and companies.
-- **★ Premium** (`/premium`) — upload your resume PDF and get an AI mock interview about your own projects (text or voice) with a scored report, an honest **Roast my resume**, and **Fix my resume** rewrites. Premium is ₹199 per month, shown as text on the upgrade page. There is no payment gateway: users ask the admin, and the admin turns Premium on for their account.
+- **★ Premium** (`/premium`) — full company-wise practice, OA tests, and: upload your resume PDF and get an AI mock interview about your own projects (text or voice) with a scored report, an honest **Roast my resume**, and **Fix my resume** rewrites. Premium is ₹199 per month, shown as text on the upgrade page. There is no payment gateway: users ask the admin, and the admin turns Premium on for their account.
 
 ---
 
@@ -75,6 +76,7 @@ prepnotebook/
 │                           DsaHome, DsaTopic, Companies, Company, Revision, Search,
 │                           Admin, AdminUser
 │                           premium/  Premium home, live interview, report, roast, fix, upgrade
+│       └── oa/             OA tests: Home + History, Instructions, Exam, Result, useProctor.js, oa.css
 ├── server/                 Express API
 │   ├── src/index.js        app + serves client/dist in production
 │   ├── src/routes.js       learning + progress endpoints (per user)
@@ -83,16 +85,21 @@ prepnotebook/
 │   ├── src/track.js        public page-view tracking
 │   ├── src/premium.js      Premium API (resume, interviews, roast, fix, limits)
 │   ├── src/premium-access.js  the one "is this user premium?" rule + requirePremium
+│   ├── src/oa.js           OA tests API (/api/oa): start, autosave, violations, server grading, results
+│   ├── src/admin-oa.js     admin OA endpoints (/api/admin/oa)
 │   ├── src/ai/             generateJSON(): Gemini → Groq fallback, mock mode, prompts, validators
 │   ├── src/db.js           Postgres connection
 │   ├── db/schema.sql       tables
 │   ├── db/setup.js         creates tables + loads content (npm run db:setup)
+│   ├── db/validate-oa.js   checks the OA question bank (npm run oa:validate)
+│   ├── db/seed-oa.js       upserts OA subjects, tests and questions by id
 │   └── data/
 │       ├── sections/*.js   built-in lesson source used for seeding
 │       ├── sections/simple/*.js  why / steps / Hinglish / interview answer for non-AI/ML lessons
 │       ├── videos.js       Hindi YouTube playlists/videos
 │       ├── dsa.json        DSA topics + LeetCode problems
-│       └── companies.json  company-wise problem lists
+│       ├── companies.json  company-wise problem lists
+│       └── oa/             OA question bank: subjects.js + one file per subject
 └── tools/                  scripts used to build dsa.json / companies.json
 ```
 
@@ -161,13 +168,65 @@ All routes need a signed-in user; everything except `/status` and `/request` als
 | `PUT /api/admin/users/:id/premium` | Admin: `{ premium, until: 'YYYY-MM-DD' | null, note? }` |
 | `GET /api/admin/premium-requests`, `POST …/:id/approve` · `/decline` | Admin: requests |
 
+## Premium: company-wise practice
+
+Company lists are part of Premium (the same `isPremium` rule and `requirePremium` middleware as the AI tools — admins are always premium; Premium is only given from the admin panel).
+
+- `GET /api/companies` works for everyone, but free users only get `{ slug, name, listed, locked: true }` — no problem lists.
+- `GET /api/companies/:slug` sends free users the company info, the first `COMPANY_FREE_PREVIEW` problems (default 3, `0` = none), `locked: true` and `totalProblems`. The rest of the list never leaves the server.
+- The company ↔ problem mapping is also hidden for free users in the DSA "asked at" tags, the search results (companies come back with `locked: true`) and the dashboard's **Practice by company** card. Problem titles stay visible.
+- Progress is shared with the DSA pages exactly as before; nobody's progress is touched when Premium starts or ends.
+
+Set it in `server/.env` (optional):
+
+```bash
+COMPANY_FREE_PREVIEW=3
+```
+
+## Premium: OA (online assessment) tests
+
+`/oa` lists 6 subjects × 5 tests (Beginner 15 Q / 20 min, Beginner–Intermediate 15 / 20, Intermediate 20 / 30, Advanced 20 / 30, Full mock OA 25 / 40). Pass mark 60%, no negative marking. Question types: `single`, `multi` (select all that apply, all-or-nothing) and `output` (predict what a JS / Java / SQL / Python snippet prints).
+
+**How a test runs**
+
+1. The instructions page shows the rules, a system check (Fullscreen API available; a laptop/desktop at least 1024 px wide that isn't touch-only) and an "I have read the rules" box. **Enter full screen & start** asks for full screen first, then calls `POST /api/oa/tests/:id/start`.
+2. The server shuffles the questions and the options, sets `deadline_at` from **its own clock** and sends the questions without answers or explanations. Only one test can be in progress per user.
+3. Every answer and "mark for review" change autosaves (300 ms debounce, retried, shown as Saved ✓ / Saving… / Offline – will retry). A refresh resumes the same attempt.
+4. Violations are reported to the server, which de-duplicates (1.5 s), counts them and auto-submits at 5. The timer auto-submits at 0 (and the server closes any attempt 10 s after its deadline on its own).
+5. Grading happens on the server. The result page shows the score, the reason for an auto-submit, a violation timeline, a topic breakdown with "Revise this lesson →" links and a full answer review.
+
+**What browser proctoring can and can't do.** It uses only standard browser APIs (Fullscreen, Page Visibility, focus/blur, clipboard, context-menu and key events, `beforeunload`, history). It **detects and penalises** leaving full screen, switching tab or window, right-click, copy/cut/paste, Ctrl/Cmd + C/V/X/A/P/S/U/R, F5, F12, Ctrl+Shift+I/J/C, Print Screen (detected only), reloading and leaving the page. It **cannot block** Alt+Tab, the Windows/Cmd key, Esc leaving full screen, OS screenshots or screen recording, a second monitor, virtual machines, browser extensions, or a phone / second device / another person in the room. Treat it as a deterrent, not real proctoring.
+
+**Add a new OA subject later**
+
+1. Add a row to `server/data/oa/subjects.js` (`slug`, `name`, `code`, `bg`/`fg` colours, `sectionSlug` of its lessons or `null`, optional `linkSections`, `sort`).
+2. Create `server/data/oa/<slug>.js` exporting 5 tests in the same shape as `mern.js`: `{ number, title, level, durationMin, passPercent, questions: [{ id, type, prompt, code?, lang?, table?, options: [4], correct: [indexes], explanation, topicTag, topicSlug | null, difficulty }] }`.
+3. Raise the expected subject count in `server/db/validate-oa.js` (it checks for exactly 6 today), run `npm run oa:validate` until it prints "OA bank OK", then `npm run db:setup`. Seeding inserts or updates by id; questions removed from a file are retired (kept for old results), and attempts are never deleted.
+
+**Admin.** Overview shows "OA attempts this week", "Auto-submitted for violations" and the hardest tests (lowest average %). A user's page has an **OA attempts** card with **Reset attempt** (deletes that attempt; logged in the activity log).
+
+### OA API (`/api/oa`, signed-in users; starting, resuming and answering also need Premium)
+
+| Route | Purpose |
+|---|---|
+| `GET /subjects` | Subjects, tests, your best %, attempts, passed, stats (`locked: true` for free users) |
+| `GET /tests/:testId` | Test info, rules, topic tags and your past attempts — never the questions |
+| `POST /tests/:testId/start` | Create (or return) the in-progress attempt: shuffled questions, `deadlineAt`, `serverNow` |
+| `GET /attempts/:id` | Resume (auto-submits first if the deadline has passed) |
+| `PUT /attempts/:id/answer` | Autosave `{ questionId, selected: ['A'], marked }` (rejected after deadline + 10 s) |
+| `POST /attempts/:id/violation` | Record `{ type, details }`; returns `{ violations, maxViolations, autoSubmitted, resultUrl? }` |
+| `POST /attempts/:id/submit` | Grade and finish (idempotent) |
+| `GET /attempts/:id/result` · `GET /history` | Result with review and breakdown · your attempts |
+| `GET /api/admin/oa/overview` · `GET /api/admin/oa/users/:id/attempts` · `POST /api/admin/oa/attempts/:id/reset` | Admin |
+
 ## Database commands
 
 Run these from the directory containing the top-level `package.json`.
 
 | Command | Behaviour |
 |---|---|
-| `npm run db:setup` | Applies migrations and inserts missing built-in rows. Existing CMS changes and deletions are preserved. Use this for ordinary updates. |
+| `npm run oa:validate` | Checks the OA question bank (6 subjects × 5 tests, counts, ids, options, answers, explanations, lesson links). `db:setup` runs the same check and stops on any problem. |
+| `npm run db:setup` | Applies migrations and inserts missing built-in rows; inserts or updates the OA tests by id. Existing CMS changes and deletions are preserved. Use this for ordinary updates. |
 | `npm run db:reset-content -- --yes` | Replaces the full content catalog with the built-in seed files, including DSA and company lists. This discards CMS content and restores built-in rows previously deleted in the CMS. The command requires `--yes`. |
 
 Both commands preserve accounts, sessions, progress and activity. After a full reset, progress tied to removed custom content remains in the database. The corresponding items are unavailable in the app.

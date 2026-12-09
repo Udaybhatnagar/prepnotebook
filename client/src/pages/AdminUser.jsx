@@ -5,6 +5,7 @@ import { fmtDay, initial, timeAgo } from './Admin.jsx';
 import { UserActions } from './admin/UserActions.jsx';
 import { AdminLayout } from './admin/Shared.jsx';
 import { PremiumCard } from './admin/PremiumCard.jsx';
+import { OaAttemptsCard } from './admin/OaCards.jsx';
 
 const DIFF_COLOR = { Easy: 'var(--easy-bar)', Medium: 'var(--med-bar)', Hard: 'var(--hard-bar)' };
 const TYPE_LABEL = { topic: 'lesson', question: 'question', problem: 'problem' };
@@ -41,6 +42,8 @@ export default function AdminUser({ params, user }) {
         </section>
 
         <PremiumCard key={`${u.premium}-${u.premiumUntil}`} u={u} onDone={reload} />
+
+        <OaAttemptsCard userId={u.id} />
 
         <div className="bento">
           <div className="card"><div className="stat-label">Interview ready</div><div className="huge-num" style={{ fontSize: 48 }}>{u.readiness}%</div></div>

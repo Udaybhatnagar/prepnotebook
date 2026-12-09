@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Toasts, api, loadMe, logout, matchPath, navigate, useAuth, useLocation, trackPage } from './lib.jsx';
+import { Link, Toasts, api, loadMe, logout, matchPath, navigate, useAuth, useLocation, usePremium, trackPage } from './lib.jsx';
 import { Brand, BrandMark, Icon } from './ui.jsx';
 import { ThemeToggle } from './theme.jsx';
 import Landing from './pages/Landing.jsx';
@@ -24,6 +24,10 @@ import PremiumReport from './pages/premium/Report.jsx';
 import PremiumRoast from './pages/premium/Roast.jsx';
 import PremiumFix from './pages/premium/Fix.jsx';
 import PremiumUpgrade from './pages/premium/Upgrade.jsx';
+import OaHome, { OaHistory } from './oa/Home.jsx';
+import OaInstructions from './oa/Instructions.jsx';
+import OaExam from './oa/Exam.jsx';
+import OaResult from './oa/Result.jsx';
 
 // [pattern, component, access]  access: 'public' | 'guest' (logged-out only) | 'user' | 'admin'
 const ROUTES = [
@@ -48,6 +52,11 @@ const ROUTES = [
   ['/premium/roast', PremiumRoast, 'user'],
   ['/premium/fix', PremiumFix, 'user'],
   ['/premium/upgrade', PremiumUpgrade, 'user'],
+  ['/oa', OaHome, 'user'],
+  ['/oa/history', OaHistory, 'user'],
+  ['/oa/attempt/:id', OaExam, 'user'],
+  ['/oa/result/:id', OaResult, 'user'],
+  ['/oa/:subject/:number', OaInstructions, 'user'],
   ['/admin', Admin, 'admin'],
   ['/admin/users', AdminUsers, 'admin'],
   ['/admin/content', AdminContent, 'admin'],
@@ -100,6 +109,9 @@ function UserMenu({ user }) {
 
 function Header({ path, user }) {
   const revisionCount = useRevisionCount(!!user);
+  const premium = usePremium();
+  // Company-wise practice and OA tests are Premium-only, so their tabs are shown only to Premium users.
+  const isPremium = premium.loaded && premium.premium;
   const [q, setQ] = useState('');
   const [navOpen, setNavOpen] = useState(false);
   const navToggle = useRef(null);
@@ -137,7 +149,8 @@ function Header({ path, user }) {
           <Link {...navLink('/dashboard')}>Dashboard</Link>
           <Link {...navLink('/learn')}>Learn</Link>
           <Link {...navLink('/dsa')}>DSA</Link>
-          <Link {...navLink('/companies')}>Companies</Link>
+          {isPremium && <Link {...navLink('/companies')}>Companies</Link>}
+          {isPremium && <Link {...navLink('/oa')}>OA Tests</Link>}
           <Link {...navLink('/revision')}>
             Revision {revisionCount > 0 && <span className="count-pill">{revisionCount}</span>}
           </Link>
@@ -243,7 +256,8 @@ export default function App() {
 
   useEffect(() => {
     const titles = { '/': 'learn, practise, get hired', '/login': 'Log in', '/signup': 'Create account', '/dashboard': 'Dashboard', '/admin': 'Admin',
-      '/premium': 'Premium', '/premium/roast': 'Roast my resume', '/premium/fix': 'Fix my resume', '/premium/upgrade': 'Get Premium' };
+      '/premium': 'Premium', '/premium/roast': 'Roast my resume', '/premium/fix': 'Fix my resume', '/premium/upgrade': 'Get Premium',
+      '/oa': 'OA tests', '/oa/history': 'OA history' };
     document.title = `PrepNotebook — ${titles[loc.path] || 'Interview prep'}`;
   }, [loc.path]);
 
@@ -256,6 +270,16 @@ export default function App() {
     return (
       <>
         {Page === NotFound ? <NotFound user={null} /> : <Page params={params} query={query} />}
+        <Toasts />
+      </>
+    );
+  }
+
+  // The exam is distraction-free: no site header or footer.
+  if (Page === OaExam) {
+    return (
+      <>
+        <main className="exam-surface"><Page key={loc.path} params={params} query={query} user={user} /></main>
         <Toasts />
       </>
     );

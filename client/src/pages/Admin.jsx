@@ -4,6 +4,7 @@ import { Bar, ErrorState, Icon, Loading } from '../ui.jsx';
 import { AdminLayout } from './admin/Shared.jsx';
 import { UserActions } from './admin/UserActions.jsx';
 import { PremiumRequests } from './admin/PremiumCard.jsx';
+import { HardestTests, OaKpis, useOaOverview } from './admin/OaCards.jsx';
 
 export function timeAgo(iso) {
   if (!iso) return '—';
@@ -173,6 +174,7 @@ function Ranking({ title, rows, item }) {
 export default function Admin() {
   const [days, setDays] = useState(30);
   const { data: o, error, loading, reload } = useApi(() => api.adminOverview(days), [days]);
+  const oa = useOaOverview();
   const a = o?.analytics;
   const devices = Object.fromEntries((a?.devices || []).map(({ device, count }) => [device, count]));
   const totalDevices = (devices.mobile || 0) + (devices.desktop || 0);
@@ -186,7 +188,7 @@ export default function Admin() {
             {[7, 30, 90].map((n) => <option key={n} value={n}>Last {n} days</option>)}
           </select>
         </div>
-        <button type="button" className="btn ghost" onClick={reload}>↻ Refresh</button>
+        <button type="button" className="btn ghost" onClick={() => { reload(); oa.reload(); }}>↻ Refresh</button>
       </div>
     </div>
     {error ? <ErrorState error={error} onRetry={reload} /> : (loading && a?.days !== days) || !o ? <Loading rows={3} /> : <>
@@ -209,8 +211,10 @@ export default function Admin() {
             ? <a href="#premium-requests" className="stat-note" style={{ color: 'var(--link)', display: 'block' }}>{o.pendingPremiumRequests} request{o.pendingPremiumRequests === 1 ? '' : 's'} waiting →</a>
             : <div className="stat-note">no requests waiting</div>}
         </div>
+        <OaKpis data={oa.data} />
       </div>
       <PremiumRequests onChange={reload} />
+      <HardestTests data={oa.data} />
       <DaysChart title="Views per day, last 30 days" values={a.dailyViews} compact />
       <div className="bento-2">
         <Ranking title="Top pages" rows={a.topPages} item={(r) => <span className="mono">{r.path}</span>} />

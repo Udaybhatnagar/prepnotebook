@@ -4,7 +4,9 @@ import { api, Link, notify, useApi } from '../../lib.jsx';
 import { ErrorState, Loading } from '../../ui.jsx';
 import './premium.css';
 
-const FREE = ['All lessons + Hinglish summaries', 'DSA roadmap + LeetCode problems', 'Company-wise lists', 'Progress, tags and revision'];
+const FREE = ['All lessons + Hinglish summaries', 'DSA roadmap + LeetCode problems', ['Company-wise lists — a short free preview', true], 'Progress, tags and revision'];
+// [text, showPremiumChip]
+const item = (f) => (Array.isArray(f) ? f : [f, false]);
 
 const FAQ = [
   ['Is my resume safe?', 'Only the text of your PDF is saved — never the file. It is used to create your interview and feedback, and you can delete it any time from the Premium page.'],
@@ -20,6 +22,8 @@ function premiumList(limits) {
     `${n(limits?.interviews, 'AI interviews')} (text or voice)`,
     `Roast my resume — ${limits?.roasts ? `${limits.roasts} a day` : 'unlimited'}`,
     `Fix my resume — ${limits?.fixes ? `${limits.fixes} a day` : 'unlimited'}`,
+    ['Company-wise DSA practice — full lists for 18 companies', true],
+    ['OA tests — 30 timed, proctored online assessments', true],
     'Detailed reports with better answers',
     'Interview history and progress',
   ];
@@ -52,7 +56,7 @@ export function UpgradeContent({ status, onChange }) {
     <section className="up-hero" aria-labelledby="upgrade-title">
       <span className="prem-tag">★ Premium</span>
       <h1 id="upgrade-title">Practise the interview <em>before</em> the interview.</h1>
-      <p>Everything to learn stays free. Premium adds AI mock interviews from your resume, an honest roast, and ready-made fixes.</p>
+      <p>Everything to learn stays free. Premium adds company-wise practice, timed OA tests, AI mock interviews from your resume, an honest roast, and ready-made fixes.</p>
     </section>
 
     <div className="up-plans">
@@ -60,7 +64,7 @@ export function UpgradeContent({ status, onChange }) {
         <h2 id="plan-free">Free</h2>
         <div className="big">₹0</div>
         <p className="muted" style={{ margin: 0 }}>Forever</p>
-        <ul>{FREE.map((f) => <li key={f}><span className="up-check" aria-hidden="true">✓</span>{f}</li>)}</ul>
+        <ul>{FREE.map(item).map(([f, chip]) => <li key={f}><span className="up-check" aria-hidden="true">✓</span>{f}{chip && <> <span className="chip prem-chip">★ Premium</span></>}</li>)}</ul>
         <button type="button" className="btn soft pill" disabled>Your current plan</button>
       </section>
 
@@ -69,7 +73,7 @@ export function UpgradeContent({ status, onChange }) {
         <h2 id="plan-premium">Premium</h2>
         <div className="big">₹199<span className="up-per">/month</span></div>
         <p style={{ margin: 0 }}>Want Premium? Ask the admin — they’ll turn it on for your account.</p>
-        <ul>{premiumList(status.limits).map((f) => <li key={f}><span className="up-check" aria-hidden="true">✓</span>{f}</li>)}</ul>
+        <ul>{premiumList(status.limits).map(item).map(([f, chip]) => <li key={f}><span className="up-check" aria-hidden="true">✓</span>{f}{chip && <> <span className="chip prem-chip">★ Premium</span></>}</li>)}</ul>
         {pending ? (
           <div className="up-sent" role="status">Request sent — the admin will review it
             <span>We’ll switch your account to Premium once it’s approved. Check back here later.</span>

@@ -263,3 +263,84 @@ CREATE TABLE IF NOT EXISTS premium_requests (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS premium_requests_one_pending ON premium_requests (user_id) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS premium_requests_status_idx ON premium_requests (status, created_at);
+
+-- ---------------------------------------------------------------- OA (online assessment) tests — Premium
+-- Content comes from server/data/oa/*.js (seeded by id; seeding never deletes attempts).
+CREATE TABLE IF NOT EXISTS oa_subjects (
+  slug         TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  code         TEXT NOT NULL,
+  bg           TEXT NOT NULL,
+  fg           TEXT NOT NULL,
+  section_slug TEXT,
+  sort         INT  NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS oa_tests (
+  id             TEXT PRIMARY KEY,                 -- e.g. 'java-3'
+  subject_slug   TEXT NOT NULL REFERENCES oa_subjects(slug) ON UPDATE CASCADE,
+  number         INT  NOT NULL CHECK (number BETWEEN 1 AND 5),
+  title          TEXT NOT NULL,
+  level          TEXT NOT NULL,
+  duration_min   INT  NOT NULL CHECK (duration_min > 0),
+  pass_percent   INT  NOT NULL CHECK (pass_percent BETWEEN 1 AND 100),
+  question_count INT  NOT NULL CHECK (question_count > 0),
+  published      BOOLEAN NOT NULL DEFAULT TRUE,
+  sort           INT  NOT NULL DEFAULT 0,
+  UNIQUE (subject_slug, number)
+);
+
+CREATE TABLE IF NOT EXISTS oa_questions (
+  id          TEXT PRIMARY KEY,
+  test_id     TEXT NOT NULL REFERENCES oa_tests(id) ON DELETE CASCADE,
+  type        TEXT NOT NULL CHECK (type IN ('single', 'multi', 'output')),
+  prompt      TEXT NOT NULL,
+  code        TEXT,
+  lang        TEXT,
+  data_table  JSONB,
+  options     JSONB NOT NULL,
+  correct     JSONB NOT NULL,
+  explanation TEXT NOT NULL,
+  topic_tag   TEXT NOT NULL,
+  topic_slug  TEXT,
+  difficulty  TEXT NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard')),
+  sort        INT  NOT NULL DEFAULT 0
+);
+-- Questions removed from the data files are retired (kept so old results still show them).
+ALTER TABLE oa_questions ADD COLUMN IF NOT EXISTS retired BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE INDEX IF NOT EXISTS oa_questions_test_idx ON oa_questions (test_id, sort);
+
+CREATE TABLE IF NOT EXISTS oa_attempts (
+  id             SERIAL PRIMARY KEY,
+  user_id        INT  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  test_id        TEXT NOT NULL REFERENCES oa_tests(id) ON UPDATE CASCADE,
+  status         TEXT NOT NULL DEFAULT 'in_progress'
+                 CHECK (status IN ('in_progress', 'submitted', 'auto_submitted_violations', 'auto_submitted_time')),
+  question_order JSONB NOT NULL DEFAULT '[]',     -- [questionId] in the order shown
+  option_order   JSONB NOT NULL DEFAULT '{}',     -- { questionId: [original option index for display key A, B, C, D] }
+  answers        JSONB NOT NULL DEFAULT '{}',     -- { questionId: ['A', 'C'] } (display keys)
+  marked         JSONB NOT NULL DEFAULT '{}',     -- { questionId: true }
+  started_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deadline_at    TIMESTAMPTZ NOT NULL,
+  submitted_at   TIMESTAMPTZ,
+  score          INT,
+  max_score      INT,
+  percent        NUMERIC(5,2),
+  passed         BOOLEAN,
+  violations     INT  NOT NULL DEFAULT 0,
+  submit_reason  TEXT
+);
+-- Only ONE in-progress attempt per user at a time.
+CREATE UNIQUE INDEX IF NOT EXISTS oa_attempts_one_active ON oa_attempts (user_id) WHERE status = 'in_progress';
+CREATE INDEX IF NOT EXISTS oa_attempts_user_idx ON oa_attempts (user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS oa_attempts_test_idx ON oa_attempts (test_id, status);
+
+CREATE TABLE IF NOT EXISTS oa_violations (
+  id         BIGSERIAL PRIMARY KEY,
+  attempt_id INT  NOT NULL REFERENCES oa_attempts(id) ON DELETE CASCADE,
+  type       TEXT NOT NULL CHECK (type IN ('fullscreen_exit', 'tab_switch', 'window_blur', 'right_click', 'copy_paste',
+                                           'blocked_shortcut', 'devtools_shortcut', 'page_reload', 'navigation')),
+  details    JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS oa_violations_attempt_idx ON oa_violations (attempt_id, created_at);

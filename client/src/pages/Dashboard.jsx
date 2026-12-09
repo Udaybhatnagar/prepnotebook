@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, api, pct, useApi } from '../lib.jsx';
-import { Bar, DiffChip, ErrorState, Icon, Loading, Ring } from '../ui.jsx';
+import { Bar, COMPANY_PITCH, DiffChip, ErrorState, Icon, Loading, Ring, UPGRADE_PATH } from '../ui.jsx';
 
 const DIFFICULTIES = [
   ['Easy', 'var(--easy-bar)'],
@@ -239,6 +239,32 @@ function DsaProgress({ byDifficulty, topic, total }) {
   );
 }
 
+// Premium users see their company lists; everyone else sees a small upsell (the server sends no company data).
+function PracticeByCompany({ companies, locked }) {
+  return (
+    <section className="card dash-companies" aria-labelledby="dashboard-companies">
+      <div className="card-title">
+        <h2 id="dashboard-companies">Practice by company</h2>
+        {!locked && <Link to="/companies" className="dash-inline-link">All companies <Icon name="arrow" /></Link>}
+      </div>
+      {locked ? (
+        <div className="upsell-card">
+          <p><span className="chip prem-chip">★ Premium</span> {COMPANY_PITCH}</p>
+          <Link to={UPGRADE_PATH} className="btn yellow pill">Get Premium</Link>
+        </div>
+      ) : (
+        <div className="company-chips">
+          {(companies || []).map((c) => (
+            <Link key={c.slug} to={`/companies/${c.slug}`} className="company-chip">
+              {c.name} <span className="tiny muted">{c.solved}/{c.listed}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Dashboard({ user }) {
   const { data, error, loading, reload } = useApi(
     () => Promise.all([api.dashboard(), api.sections()]).then(([dash, sections]) => ({ dash, sections })),
@@ -264,6 +290,8 @@ export default function Dashboard({ user }) {
         <RevisionQueue items={dash.revise} total={totals.revision} />
         <DsaProgress byDifficulty={dash.dsaByDifficulty} topic={dash.dsa} total={totals.dsaTotal} />
       </div>
+
+      <PracticeByCompany companies={dash.companies} locked={dash.companiesLocked} />
     </div>
   );
 }

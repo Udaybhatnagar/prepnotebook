@@ -1,6 +1,7 @@
 import express from 'express';
 import { q, one, TZ, CONTENT_LOCK, transaction } from './db.js';
 import { adminEmails, requireUser } from './auth.js';
+import { premiumStatusFor } from './premium-access.js';
 
 export const router = express.Router();
 
@@ -31,6 +32,16 @@ router.use((req, res, next) => (req.path.startsWith('/public') || req.path === '
 
 // ---------------------------------------------------------------- sections
 const isAdmin = (req) => req.user.role === 'admin';
+
+// Company-wise practice is Premium. Free users see a short preview (COMPANY_FREE_PREVIEW, default 3, 0 = none).
+const previewCount = () => {
+  const n = Number(process.env.COMPANY_FREE_PREVIEW);
+  return process.env.COMPANY_FREE_PREVIEW !== undefined && process.env.COMPANY_FREE_PREVIEW !== '' && Number.isInteger(n) && n >= 0 ? n : 3;
+};
+const hasPremium = async (req) => {
+  if (req.hasPremium === undefined) req.hasPremium = !!(await premiumStatusFor(req.user.id))?.premium;
+  return req.hasPremium;
+};
 
 const SECTION_LIST_SQL = `
   SELECT s.slug, s.name, s.code, s.bg, s.fg, s.sub, s.sort,
@@ -142,17 +153,18 @@ router.get('/dsa', ah(async (req, res) => {
 router.get('/dsa/:slug', ah(async (req, res) => {
   const topic = await one(`SELECT slug, name, sort, intro, analogy, points, tips, videos FROM dsa_topics WHERE slug = $1`, [req.params.slug]);
   if (!topic) throw httpError(404, 'DSA topic not found');
+  // "Asked at" company tags are part of Premium; free users get companies = null.
   topic.problems = await q(`
     SELECT dp.slug, dp.title, dp.difficulty, dp.pattern, dp.sort,
            COALESCE(p.done, false) AS done, COALESCE(p.important, false) AS important,
            COALESCE(p.revision, false) AS revision, COALESCE(p.note, '') AS note,
-           (SELECT string_agg(x.name, ', ') FROM (
+           CASE WHEN $3::boolean THEN (SELECT string_agg(x.name, ', ') FROM (
               SELECT co.name FROM company_problems cp JOIN companies co ON co.slug = cp.company_slug
-              WHERE cp.slug = dp.slug ORDER BY cp.frequency DESC LIMIT 3) x) AS companies
+              WHERE cp.slug = dp.slug ORDER BY cp.frequency DESC LIMIT 3) x) END AS companies
     FROM dsa_problems dp
     LEFT JOIN progress p ON p.user_id = $1 AND p.item_type = 'problem' AND p.item_key = dp.slug
     WHERE dp.topic_slug = $2
-    ORDER BY dp.sort`, [req.user.id, topic.slug]);
+    ORDER BY dp.sort`, [req.user.id, topic.slug, await hasPremium(req)]);
   const all = await q(`SELECT slug, name, sort FROM dsa_topics ORDER BY sort`);
   const i = all.findIndex((t) => t.slug === topic.slug);
   topic.prev = all[i - 1] || null;
@@ -162,6 +174,13 @@ router.get('/dsa/:slug', ah(async (req, res) => {
 
 // ---------------------------------------------------------------- companies
 router.get('/companies', ah(async (req, res) => {
+  if (!(await hasPremium(req))) {
+    // Free users: just enough for the locked grid (no problem lists, no titles).
+    return res.json(await q(`
+      SELECT c.slug, c.name, c.sort, count(cp.slug)::int AS listed, true AS locked
+      FROM companies c LEFT JOIN company_problems cp ON cp.company_slug = c.slug
+      GROUP BY c.slug ORDER BY c.sort`));
+  }
   res.json(await q(`
     SELECT c.slug, c.name, c.sort, c.total_tagged AS "totalTagged",
            count(cp.slug)::int AS listed,
@@ -181,7 +200,10 @@ router.get('/companies', ah(async (req, res) => {
 router.get('/companies/:slug', ah(async (req, res) => {
   const company = await one(`SELECT slug, name, rounds, also, total_tagged AS "totalTagged" FROM companies WHERE slug = $1`, [req.params.slug]);
   if (!company) throw httpError(404, 'Company not found');
-  company.problems = await q(`
+  const premium = await hasPremium(req);
+  const limit = premium ? null : previewCount();
+  // Free users get only the first N problems; the rest of the list never leaves the server.
+  company.problems = limit === 0 ? [] : await q(`
     SELECT cp.slug, cp.title, cp.difficulty, cp.frequency::float AS frequency, cp.topics, cp.recent, cp.sort,
            dp.topic_slug AS "dsaTopic",
            COALESCE(p.done, false) AS done, COALESCE(p.important, false) AS important, COALESCE(p.revision, false) AS revision
@@ -189,7 +211,12 @@ router.get('/companies/:slug', ah(async (req, res) => {
     LEFT JOIN dsa_problems dp ON dp.slug = cp.slug
     LEFT JOIN progress p ON p.user_id = $1 AND p.item_type = 'problem' AND p.item_key = cp.slug
     WHERE cp.company_slug = $2
-    ORDER BY cp.sort`, [req.user.id, company.slug]);
+    ORDER BY cp.sort
+    LIMIT $3`, [req.user.id, company.slug, limit]);
+  if (!premium) {
+    company.locked = true;
+    company.totalProblems = (await one('SELECT count(*)::int AS n FROM company_problems WHERE company_slug = $1', [company.slug])).n;
+  }
   res.json(company);
 }));
 
@@ -307,7 +334,8 @@ export const READINESS_SQL = `
 
 router.get('/dashboard', ah(async (req, res) => {
   const uid = req.user.id;
-  const [totals, dsaByDiff, todayRow, activeDays, week, revise, recentSection, recentDsa, todayCount, readinessRow] = await Promise.all([
+  const premium = await hasPremium(req);
+  const [totals, dsaByDiff, todayRow, activeDays, week, revise, recentSection, recentDsa, todayCount, readinessRow, companies] = await Promise.all([
     one(`SELECT
            (SELECT count(*)::int FROM topics WHERE status = 'published') AS "topicsTotal",
            (SELECT count(*)::int FROM progress p JOIN topics t ON t.slug = p.item_key WHERE p.user_id = $1 AND p.item_type = 'topic' AND p.done AND t.status = 'published') AS "topicsDone",
@@ -342,6 +370,11 @@ router.get('/dashboard', ah(async (req, res) => {
          WHERE p.user_id = $1 AND p.item_type = 'problem' ORDER BY p.updated_at DESC LIMIT 1`, [uid]),
     one(`SELECT COALESCE((SELECT count FROM activity WHERE user_id = $1 AND day = (now() AT TIME ZONE $2)::date), 0)::int AS n`, [uid, TZ]),
     one(`SELECT ${READINESS_SQL} AS readiness FROM users u WHERE u.id = $1`, [uid]),
+    // "Practice by company": premium only.
+    premium ? q(`SELECT c.slug, c.name, count(cp.slug)::int AS listed, count(p.item_key) FILTER (WHERE p.done)::int AS solved
+       FROM companies c LEFT JOIN company_problems cp ON cp.company_slug = c.slug
+       LEFT JOIN progress p ON p.user_id = $1 AND p.item_type = 'problem' AND p.item_key = cp.slug
+       GROUP BY c.slug ORDER BY c.sort`, [uid]) : null,
   ]);
 
   const nextTopicSql = (sectionFilter) => `
@@ -385,6 +418,8 @@ router.get('/dashboard', ah(async (req, res) => {
     heatmap: week,
     revise,
     nextTopic,
+    companies,
+    companiesLocked: !premium,
     dsa: dsaTopic && {
       slug: dsaTopic.slug, name: dsaTopic.name, total: dsaTopic.total, solved: dsaTopic.solved,
       problems: nextProblems,
@@ -415,5 +450,7 @@ router.get('/search', ah(async (req, res) => {
     q(`SELECT slug, name FROM dsa_topics WHERE name ILIKE $1 ORDER BY sort`, [p]),
     q(`SELECT slug, name FROM companies WHERE name ILIKE $1 ORDER BY sort`, [p]),
   ]);
-  res.json({ topics, questions, problems, dsaTopics, companies });
+  // Company pages are Premium: free users still find the company, marked locked (it opens the preview page).
+  const locked = !(await hasPremium(req));
+  res.json({ topics, questions, problems, dsaTopics, companies: locked ? companies.map((c) => ({ ...c, locked })) : companies });
 }));

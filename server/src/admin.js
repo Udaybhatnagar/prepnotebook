@@ -9,6 +9,7 @@ import { adminUsersRouter, adminUserFlags } from './admin-users.js';
 import { adminContentRouter } from './admin-content.js';
 import { userId } from './admin-write.js';
 import { adminPremiumRouter } from './admin-premium.js';
+import { adminOaRouter } from './admin-oa.js';
 import { alwaysPremiumSql, premiumSql } from './premium-access.js';
 
 export const adminRouter = express.Router();
@@ -19,6 +20,7 @@ adminRouter.use(requireAdmin, (req, res, next) => {
 adminRouter.use(adminUsersRouter);
 adminRouter.use(adminPremiumRouter);
 adminRouter.use('/content', adminContentRouter);
+adminRouter.use('/oa', adminOaRouter);
 
 const USER_COLUMNS = `
   u.id, u.name, u.email, u.role, u.status, u.created_at AS "createdAt", u.last_active_at AS "lastActiveAt",

@@ -22,6 +22,16 @@ export function useUnsavedChanges(dirty) {
   }, [dirty]);
 }
 
+// A custom leave guard: return false to block router navigation and the browser Back button.
+// Used by the OA exam page, which shows its own "Submit and leave?" dialog instead of window.confirm.
+export function useLeaveGuard(guard) {
+  useEffect(() => {
+    if (!guard) return undefined;
+    leaveGuard = guard;
+    return () => { if (leaveGuard === guard) leaveGuard = undefined; };
+  }, [guard]);
+}
+
 export function navigate(to, { replace = false, ignoreGuard = false } = {}) {
   const next = new URL(to, window.location.href);
   const changingPage = next.pathname !== window.location.pathname || next.search !== window.location.search;
@@ -115,6 +125,7 @@ async function request(path, options = {}) {
     err.status = res.status;
     err.field = data.field;
     err.code = data.code;
+    err.data = data;
     throw err;
   }
   return data;
@@ -191,6 +202,19 @@ export const api = {
   fixById: (id = 'latest') => request(`/premium/fixes/${part(id)}`),
   setFixItem: (id, itemId, accepted) => send(`/premium/fix/${part(id)}/items/${part(itemId)}`, 'PATCH', { accepted }),
   regenerateFixItem: (id, itemId) => post(`/premium/fix/${part(id)}/items/${part(itemId)}/regenerate`),
+  // OA tests
+  oaSubjects: () => request('/oa/subjects'),
+  oaTest: (testId) => request(`/oa/tests/${part(testId)}`),
+  oaStart: (testId) => post(`/oa/tests/${part(testId)}/start`),
+  oaAttempt: (id) => request(`/oa/attempts/${part(id)}`),
+  oaAnswer: (id, data) => send(`/oa/attempts/${part(id)}/answer`, 'PUT', data),
+  oaViolation: (id, type, details) => post(`/oa/attempts/${part(id)}/violation`, { type, details }),
+  oaSubmit: (id, reason) => post(`/oa/attempts/${part(id)}/submit`, { reason }),
+  oaResult: (id) => request(`/oa/attempts/${part(id)}/result`),
+  oaHistory: () => request('/oa/history'),
+  adminOaOverview: () => request('/admin/oa/overview'),
+  adminOaAttempts: (userId) => request(`/admin/oa/users/${part(userId)}/attempts`),
+  adminOaReset: (id) => post(`/admin/oa/attempts/${part(id)}/reset`, { confirm: true }),
   setProgress: (type, key, patch) =>
     request(`/progress/${type}/${encodeURIComponent(key)}`, { method: 'PUT', body: JSON.stringify(patch) }),
 };
@@ -212,6 +236,35 @@ export function useAuth() {
   }, []);
   return state;
 }
+/* ------------------------------------------------------------------ premium status (for nav chips) */
+// Pages trust the server's `locked` flags; this cached copy only drives small hints like the ★ nav chip.
+let premiumState = { userId: null, loaded: false, premium: false, at: 0 };
+const premiumListeners = new Set();
+let premiumInflight = null;
+export function refreshPremium(force = false) {
+  const uid = authState.user?.id || null;
+  if (!uid) return Promise.resolve(premiumState);
+  if (!force && premiumState.userId === uid && Date.now() - premiumState.at < 30_000) return Promise.resolve(premiumState);
+  if (premiumInflight) return premiumInflight;
+  premiumInflight = api.premiumStatus()
+    .then((s) => { premiumState = { userId: uid, loaded: true, premium: !!s.premium, at: Date.now() }; })
+    .catch(() => {})
+    .finally(() => { premiumInflight = null; premiumListeners.forEach((fn) => fn(premiumState)); });
+  return premiumInflight;
+}
+export function usePremium() {
+  const [state, setState] = useState(premiumState);
+  const { user } = useAuth();
+  const path = typeof window === 'undefined' ? '' : window.location.pathname;
+  useEffect(() => {
+    premiumListeners.add(setState);
+    return () => premiumListeners.delete(setState);
+  }, []);
+  useEffect(() => { if (user) refreshPremium(); }, [user, path]);
+  const fresh = state.userId === (user?.id || null);
+  return { loaded: fresh && state.loaded, premium: fresh && state.premium };
+}
+
 export function loadMe() {
   return api.me().then(({ user }) => setAuth({ user, ready: true })).catch(() => setAuth({ user: null, ready: true }));
 }

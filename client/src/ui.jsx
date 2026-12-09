@@ -209,6 +209,48 @@ export function DsaCard({ dsa }) {
   );
 }
 
+/* ------------------------------------------------------------------ premium locks */
+export const UPGRADE_PATH = '/premium/upgrade';
+export const COMPANY_PITCH = 'Company-wise practice is a Premium feature — see the most-asked problems for 18 companies, ranked by how often they come up.';
+
+export function PremiumChip({ className = '' }) {
+  return <span className={`chip prem-chip ${className}`}>★ Premium</span>;
+}
+
+/** Yellow banner with a "Get Premium" button (links to the existing upgrade page). */
+export function PremiumBanner({ children, cta = 'Get Premium' }) {
+  return (
+    <div className="lock-banner" role="note">
+      <span className="lock-banner-icon"><Icon name="lock" size={20} /></span>
+      <p>{children}</p>
+      <Link to={UPGRADE_PATH} className="btn dark pill">{cta}</Link>
+    </div>
+  );
+}
+
+/** Blurred fake rows (never real data) under a centred "more in Premium" card. */
+export function LockedRows({ title, text, rows = 4 }) {
+  return (
+    <div className="locked-block">
+      <div className="locked-rows" aria-hidden="true">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="locked-row">
+            <span className="locked-box" />
+            <span className="locked-lines"><i style={{ width: `${62 - i * 9}%` }} /><i style={{ width: `${34 + i * 6}%` }} /></span>
+            <span className="locked-pill" />
+          </div>
+        ))}
+      </div>
+      <div className="locked-card">
+        <span className="lock-badge"><Icon name="lock" size={22} /></span>
+        <h3>{title}</h3>
+        {text && <p>{text}</p>}
+        <Link to={UPGRADE_PATH} className="btn yellow pill">Get Premium</Link>
+      </div>
+    </div>
+  );
+}
+
 export function EmptyState({ children }) {
   return <div className="empty">{children}</div>;
 }

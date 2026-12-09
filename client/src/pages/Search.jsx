@@ -36,7 +36,11 @@ export default function Search({ query }) {
           {(res.dsaTopics.length > 0 || res.companies.length > 0) && (
             <div className="chips">
               {res.dsaTopics.map((t) => <Link key={t.slug} to={`/dsa/${t.slug}`} className="company-chip">DSA · {t.name}</Link>)}
-              {res.companies.map((c) => <Link key={c.slug} to={`/companies/${c.slug}`} className="company-chip">{c.name} questions</Link>)}
+              {res.companies.map((c) => (
+                <Link key={c.slug} to={`/companies/${c.slug}`} className="company-chip">
+                  {c.locked && <Icon name="lock" size={14} className="lock-icon" />}{c.name} questions{c.locked && <span className="chip prem-chip">★ Premium</span>}
+                </Link>
+              ))}
             </div>
           )}
           {res.topics.length > 0 && (

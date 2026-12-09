@@ -7,7 +7,7 @@ const FEATURES = [
   ['book', 'Simple English + Hinglish', 'Learn one idea at a time with explanations, examples and a Hinglish summary.', 'sky'],
   ['play', 'Hindi video lessons', 'Watch selected explainers and playlists alongside the lessons.', 'pink'],
   ['code', 'A structured DSA roadmap', 'Solve LeetCode problems by pattern and difficulty, from arrays to dynamic programming.', 'mint'],
-  ['cases', 'Company-wise practice', 'Find LeetCode problem sets grouped by company.', 'lemon'],
+  ['cases', 'Company-wise practice', 'The most-asked LeetCode problems for 18 companies, ranked by how often they come up.', 'lemon', true],
   ['star', 'Revision in one place', 'Save lessons, questions and problems to revisit from your dashboard.', 'lilac'],
   ['message', 'Interview questions', 'Practise answering common questions out loud with sample answers from each lesson.', 'peach'],
 ];
@@ -145,10 +145,10 @@ export default function Landing() {
         <section className="l-wrap" id="features">
           <h2 className="l-h2">What’s inside</h2>
           <div className="feature-grid">
-            {FEATURES.map(([icon, title, text, tone]) => (
+            {FEATURES.map(([icon, title, text, tone, premium]) => (
               <article key={title} className="feature" style={{ '--tile-color': `var(--${tone})` }}>
                 <span className="feature-icon"><Icon name={icon} size={29} /></span>
-                <h3>{title}</h3>
+                <h3>{title}{premium && <span className="chip prem-chip">★ Premium</span>}</h3>
                 <p>{text}</p>
               </article>
             ))}

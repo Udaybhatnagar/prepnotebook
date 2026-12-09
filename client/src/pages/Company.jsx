@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, api, useApi, saveProgress, pct } from '../lib.jsx';
-import { Bar, DiffChip, ErrorState, Loading } from '../ui.jsx';
+import { Bar, DiffChip, ErrorState, Loading, LockedRows } from '../ui.jsx';
 import { ProblemRow } from './DsaTopic.jsx';
 
 const FILTERS = ['All', 'Unsolved', 'Recent', 'Easy', 'Medium', 'Hard', 'Important', 'Need revision'];
@@ -24,6 +24,9 @@ export default function Company({ params }) {
   })[filter];
   const rows = c.problems.filter(keep);
   const solved = c.problems.filter((p) => p.done).length;
+  // Free users get a short preview: c.locked, c.totalProblems and only the first few problems.
+  const total = c.locked ? c.totalProblems : c.problems.length;
+  const hidden = Math.max(0, total - c.problems.length);
 
   return (
     <div className="page">
@@ -38,13 +41,13 @@ export default function Company({ params }) {
           <div className="crumbs"><Link to="/companies">Company wise</Link> › {c.name}</div>
           <div className="card-title" style={{ marginTop: 6 }}>
             <h1 className="page-title" style={{ fontSize: 28 }}>{c.name} · most asked</h1>
-            <span className="small bold muted">{solved} of {c.problems.length} solved</span>
+            <span className="small bold muted">{c.locked ? `Free preview · ${c.problems.length} of ${total}` : `${solved} of ${c.problems.length} solved`}</span>
           </div>
-          <div className="pills" style={{ marginBottom: 6 }}>
+          {!c.locked && <div className="pills" style={{ marginBottom: 6 }}>
             {FILTERS.map((f) => (
               <button key={f} type="button" className={`pill ${filter === f ? 'on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>
             ))}
-          </div>
+          </div>}
           {rows.map((p) => (
             <ProblemRow key={p.slug} p={p} onChange={(patch) => change(p, patch)}
               extra={
@@ -57,17 +60,21 @@ export default function Company({ params }) {
                 </span>
               } />
           ))}
-          {!rows.length && <div className="empty" style={{ marginTop: 16 }}>No problems match “{filter}”.</div>}
+          {!rows.length && !c.locked && <div className="empty" style={{ marginTop: 16 }}>No problems match “{filter}”.</div>}
+          {c.locked && hidden > 0 && (
+            <LockedRows title={`${hidden} more ${c.name} problems are in Premium`}
+              text="See the full list, ranked by how often each problem comes up." />
+          )}
         </section>
 
         <aside className="side">
-          <section className="card tight" aria-label="Readiness">
+          {!c.locked && <section className="card tight" aria-label="Readiness">
             <h2 style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>Your {c.name} readiness</h2>
             <Bar value={solved} total={c.problems.length} color="var(--accent)" thick />
             <div className="small bold muted" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
               <span>{solved} solved</span><span>{pct(solved, c.problems.length)}%</span>
             </div>
-          </section>
+          </section>}
           <section className="card dark tight" aria-label="Interview loop">
             <h2 style={{ fontSize: 16, fontWeight: 800, marginBottom: 12, color: 'var(--ink)' }}>How the loop usually goes</h2>
             {c.rounds.map((r, i) => (
@@ -84,7 +91,7 @@ export default function Company({ params }) {
             </div>
           </section>
           <p className="tiny muted" style={{ margin: 0 }}>
-            Top {c.problems.length} of {c.totalTagged} problems LeetCode tags for {c.name}, ranked by frequency. “Asked recently” = tagged in the last 6 months of the data snapshot (June 2025).
+            Top {total} of {c.totalTagged} problems LeetCode tags for {c.name}, ranked by frequency. “Asked recently” = tagged in the last 6 months of the data snapshot (June 2025).
           </p>
         </aside>
       </div>

@@ -7,6 +7,7 @@ import { authRouter, loadUser } from './auth.js';
 import { adminRouter } from './admin.js';
 import { track } from './track.js';
 import { premiumRouter } from './premium.js';
+import { oaRouter } from './oa.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -46,6 +47,7 @@ app.post('/api/track', track);
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/premium', premiumRouter);
+app.use('/api/oa', oaRouter);
 app.use('/api', router);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
